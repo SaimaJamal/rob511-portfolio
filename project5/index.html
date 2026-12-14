@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Project 5 — Motion Planning</title>
+<meta name="claude:search" content="A motion planning project page with animated replays of RRT-Connect: two trees growing through a 2-D maze, and a robot arm reaching around spherical obstacles in a rotatable 3-D view. Explains collision checking and path density, with reflections.">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main>
+  <nav><a href="../index.html">← ROB 511 portfolio</a></nav>
+  <h1>Project 5: Motion planning with RRT-Connect</h1>
+  <p class="sub">Sampling-based planning for a point in the plane, for a robot arm, and for a mobile base.</p>
+  <span class="meta">Completed December 13, 2026</span><span class="meta">Extra credit</span><span class="meta">Python, standard library only</span>
+
+  <p>In Project 1 my runtime found paths with A* on a grid. That works when the space is small, but every joint of a
+    robot adds a dimension, and a grid with ten cells per joint has ten billion cells for a seven-joint arm on a
+    mobile base. Project 5 replaces the grid with random sampling: <strong>RRT-Connect</strong> grows one tree from the
+    start and one from the goal, and stops as soon as they meet.</p>
+  <p>Everything on this page was recorded from my own runtime over the same TCP/JSON protocol the autograder uses.
+    The pictures are replays of what my planner actually returned.</p>
+
+  <h2>1. A point in a maze: <code>/plan_path_2d</code></h2>
+  <div class="sim" id="maze"></div>
+  <div class="legend">
+    <span><i style="background:var(--tree-a)"></i>tree from the start</span>
+    <span><i style="background:var(--tree-b)"></i>tree from the goal</span>
+    <span><i style="background:var(--muted)"></i>path where the trees met</span>
+    <span><i style="background:var(--path)"></i>path after shortcutting</span>
+  </div>
+  <p class="caption" id="maze-caption"></p>
+  <p>The two trees take turns: one extends a single step toward a random sample, then the other tries to
+    <em>connect</em> to that new point by stepping straight at it until it arrives or hits something. Segments are
+    checked exactly, not by sampling points along them: the distance from each circle's centre to the closest point
+    of the segment must be larger than the radius. Then a shortcut pass joins each point to the farthest point it can
+    see.</p>
+
+  <h2>2. The RX200 arm reaching around obstacles: <code>/plan_motion</code></h2>
+  <div class="sim" id="arm"></div>
+  <p class="caption" id="arm-caption"></p>
+  <p>The same algorithm runs in the arm's <strong>configuration space</strong>: five joint angles instead of
+    <em>x</em> and <em>y</em>. The arm starts on one side of a post and has to end on the other, with its
+    wrist rotated. The robot is the Trossen RX200 (the arm the course has in the lab), with its real joints and limits,
+    and simple box and cylinder collision shapes that I sized by hand. The orange trail is the gripper.</p>
+
+  <h3>Is this configuration safe?</h3>
+  <p>A planner asks that question thousands of times per plan (about 9,000 times for the plan above), so the
+    collision checker is the part that has to be both right and fast. A configuration is valid when:</p>
+  <ol>
+    <li>every joint is within its limits;</li>
+    <li>the robot's base links stay inside the boundary;</li>
+    <li>no link hits a sphere. Each link's shape becomes an axis-aligned box in the link's own frame, and the sphere's
+      centre is carried into that frame with the inverse of the link's pose from my forward kinematics. A hit means the
+      centre lies inside the box grown by the radius on every side.</li>
+  </ol>
+  <p>Inverting a rigid transform needs no matrix inverse: <code>(R, p)⁻¹ = (Rᵀ, −Rᵀp)</code>. To keep Python fast
+    enough, the obstacles are sorted by <em>x</em>, and a cheap bounding-sphere test throws away every obstacle
+    that is nowhere near a link before the exact test runs.</p>
+
+  <h3>Paths a robot can actually follow</h3>
+  <p>In configuration space there is no exact edge test, so every edge is checked at sub-steps of 0.045 rad, and the
+    returned path is filled in at exactly the same sub-steps. Every point the robot would be sent to has therefore
+    already been checked, and no joint moves more than 0.05 rad between points. Continuous joints and the base's
+    heading are circles, so they move the short way round: from 3.1 to −3.1 is a 0.08 rad step, not 6.2.</p>
+
+  <h2>3. A mobile base through a doorway</h2>
+  <p>The same service plans for a mobile robot when the base's <code>x</code>, <code>y</code> and heading are
+    added to the planned coordinates. The MBot Omni through a doorway is on my
+    <a href="../project6/index.html">Project 6</a> page.</p>
+
+  <h2>What I learned</h2>
+  <p>The biggest lesson for me was how much of planning is really collision checking. RRT-Connect itself fits in a
+    short loop. Making sure every point I hand to a robot is safe took most of the care: checking whole segments
+    instead of only their endpoints, carrying obstacles into each link's frame, and filling in the path at the same
+    resolution the edges were checked at.</p>
+  <p>I also came to appreciate the trade the course started with. A* on a grid is complete and optimal but stops
+    scaling once a robot has more than a few joints. Sampling gives up those guarantees and in return stays
+    tractable in high dimensions. The paths are not the shortest, which is exactly why the shortcutting step makes
+    such a visible difference in the maze above.</p>
+  <p>Finally, this project was where all five projects stacked up: my Project 1 gateway, my Project 3 parameter server,
+    URDF reader and forward kinematics, and the robot-reloading rules from Project 4 all run underneath the planner.</p>
+
+  <h2>Credits</h2>
+  <p class="credit">RRT-Connect: J. Kuffner and S. LaValle, ICRA 2000.<br>
+    Trossen RX200 joint data from the course's <code>rx200.urdf</code> (from
+    <a href="https://github.com/tianyiy-tim/rx200-rob380">tianyiy-tim/rx200-rob380</a>); collision boxes are my own simplification.</p>
+</main>
+<script src="../sim.js"></script>
+<script src="data/maze.js"></script>
+<script src="data/rx200_plan.js"></script>
+<script>
+"use strict";
+// ---- 1. maze ----
+(() => {
+  const D = window.MAZE, box = document.getElementById("maze");
+  const lo = D.request.boundary.min, hi = D.request.boundary.max;
+  const W = hi[0] - lo[0], H = hi[1] - lo[1];
+  let frame = 0;
+  const cv = Sim.canvas(box, W / H, () => draw());
+  const N = 120, GROW = 80;  // frames: trees grow over the first GROW, then the paths appear
+  const P = (p) => [(p[0] - lo[0]) / W * cv.w(), (hi[1] - p[1]) / H * cv.h()];
+  function draw() {
+    const ctx = cv.ctx, s = cv.w() / W;
+    ctx.clearRect(0, 0, cv.w(), cv.h());
+    ctx.fillStyle = Sim.css("--bg"); ctx.fillRect(0, 0, cv.w(), cv.h());
+    for (const o of D.request.obstacles) Sim.disc(ctx, P(o.center), o.radius * s, Sim.withAlpha(Sim.css("--obstacle"), 0.55), null);
+    const k = Math.min(1, frame / GROW);
+    D.trees.forEach((t, ti) => {
+      const color = ti === 0 ? Sim.css("--tree-a") : Sim.css("--tree-b");
+      const n = Math.ceil(t.length * k);
+      ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.beginPath();
+      for (let i = 1; i < n; i++) {
+        const a = P(t[i]), b = P(t[t[i][2]]);
+        ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+      }
+      ctx.stroke();
+    });
+    if (frame >= GROW) Sim.line(ctx, D.raw_path.map(P), Sim.css("--muted"), 2, [5, 4]);
+    if (frame >= GROW + 15) Sim.line(ctx, D.path.map(P), Sim.css("--path"), 3.5);
+    Sim.disc(ctx, P(D.request.start), 6, Sim.css("--tree-a"), Sim.css("--bg"));
+    Sim.disc(ctx, P(D.request.goal), 6, Sim.css("--tree-b"), Sim.css("--bg"));
+  }
+  Sim.player(box, N, 24, (f) => { frame = f; draw(); },
+             (f) => f < GROW ? "growing the trees" : f < GROW + 15 ? "trees connected" : "shortcut path",
+             [{ label: "grow the trees", frame: 0 }, { label: "trees meet", frame: GROW },
+              { label: "shortcut", frame: GROW + 15 }]);
+  const nodes = D.trees[0].length + D.trees[1].length;
+  document.getElementById("maze-caption").textContent =
+    `Recorded reply: ${D.iterations} iterations, ${nodes} tree vertices, step size ${D.request.step_size}. ` +
+    `The path where the trees met has ${D.raw_path.length} points; after shortcutting it has ${D.path.length}.`;
+})();
+
+// ---- 2. RX200 plan ----
+(() => {
+  const D = window.RX200_PLAN, box = document.getElementById("arm");
+  let frame = 0;
+  const cv = Sim.canvas(box, 16 / 10, () => draw());
+  const v = Sim.view3d(cv, [0.12, 0, 0.26], 1.0, () => draw());
+  const trail = D.frames.map((f) => f[f.length - 1].slice(9, 12));
+  function draw() {
+    const ctx = cv.ctx;
+    ctx.fillStyle = Sim.css("--bg"); ctx.fillRect(0, 0, cv.w(), cv.h());
+    Sim.grid(ctx, v, -0.4, 0.5, -0.45, 0.45, 0.1, Sim.css("--rule"));
+    Sim.line(ctx, trail.map(v.project), Sim.withAlpha(Sim.css("--path"), 0.25), 2);
+    Sim.line(ctx, trail.slice(0, frame + 1).map(v.project), Sim.css("--path"), 2.5);
+    const ink = Sim.css("--robot");
+    Sim.drawSolids(ctx, v,
+      D.links.map((l, i) => ({ pose: D.frames[frame][i], lo: l.lo, hi: l.hi })),
+      D.scene.spheres,
+      { box: Sim.withAlpha(Sim.css("--card"), 0.9), edge: ink,
+        sphere: Sim.css("--obstacle"), sphereHi: Sim.withAlpha(Sim.css("--card"), 0.9) });
+    ctx.fillStyle = Sim.css("--muted"); ctx.font = "13px system-ui";
+    ctx.fillText("drag to rotate", 10, cv.h() - 10);
+  }
+  Sim.player(box, D.frames.length, 30, (f) => { frame = f; draw(); },
+             (f) => `point ${f + 1} / ${D.frames.length}`,
+             [{ label: "start", frame: 0 },
+              { label: "passing the post", frame: Math.max(0, D.positions.findIndex((q) => q[0] >= 0)) },
+              { label: "goal", frame: D.frames.length - 1 }]);
+  document.getElementById("arm-caption").textContent =
+    `Recorded reply: ${D.iterations} RRT iterations, ${D.checks.toLocaleString()} validity checks, ` +
+    `${D.planning_time} s of planning in Python, ${D.positions.length} path points.`;
+})();
+</script>
+</body>
+</html>

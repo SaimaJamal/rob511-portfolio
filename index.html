@@ -5,29 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>ROB 511 Portfolio</title>
+<meta name="claude:search" content="A student robotics course portfolio linking five projects: A* search, a simulated pendulum arm, forward kinematics with a dancing Fetch robot, inverse kinematics, and motion planning. Clean single-column page with project cards and a reflection on what was learned.">
+<link rel="stylesheet" href="site.css">
 <style>
-  :root { --bg: #faf8f5; --ink: #1d1d1f; --muted: #5f5f66; --rule: #e4e0d9; --accent: #c2410c; --card: #fff; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #17171a; --ink: #ececef; --muted: #a3a3ab; --rule: #2e2e33; --accent: #fb923c; --card: #1f1f23; }
-  }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-         font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 40px 16px 64px; }
-  h1 { font-size: 2.1rem; margin: 0 0 4px; }
-  .sub { color: var(--muted); margin: 0 0 28px; }
-  a.card { display: block; text-decoration: none; color: inherit; background: var(--card);
-           border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; }
-  a.card:hover { border-color: var(--accent); }
-  .card b { color: var(--accent); }
-  .card span { display: block; color: var(--muted); font-size: 15px; }
+  main { padding-top: 40px; }
+  h1 { margin-top: 0; }
+  div.card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
+             padding: 16px 18px; margin-bottom: 12px; }
+  .card span.num { display: inline; color: var(--muted); font-size: inherit; font-variant-numeric: tabular-nums; margin-right: 8px; }
+  .card span.when { display: inline; }
 </style>
 </head>
 <body>
 <main>
   <h1>ROB 511 Portfolio</h1>
   <p class="sub">Saima Jamal · Fall 2026</p>
-  <a class="card" href="project3/"><b>Project 3: Fetch dances</b>
-    <span>Forward kinematics from a real URDF, and an FSM choreography for the Fetch robot.</span></a>
+
+  <p>This semester I built one robot software system, piece by piece. It started as a small publish/subscribe runtime
+    of my own, with no ROS, that spoke a TCP/JSON protocol. Each project added a layer: search, physics and control,
+    forward kinematics, inverse kinematics, and finally motion planning. Every layer is my own code in Python, with
+    no robotics, kinematics or linear-algebra libraries. Each new project ran on top of the last one, so by the end
+    a motion planner was calling my own forward kinematics through my own parameter server and gateway.</p>
+  <p>These pages show what that system can do, and what I took away from building it.</p>
+
+  <h2>Projects</h2>
+  <div class="card"><b><span class="num">1</span>A* search</b>
+    <span>A ROS-like publish/subscribe runtime and gateway, and an A* planner on a 2-D occupancy grid with my own
+      binary min-heap. Everything after this builds on that runtime.</span></div>
+  <div class="card"><b><span class="num">2</span>Pendularm</b>
+    <span>A 2- and 3-link arm simulated from its Lagrangian dynamics, with four numerical integrators to compare
+      (Euler, midpoint, Verlet and RK4), and a PID controller holding it on target.</span></div>
+  <a class="card" href="project3/index.html"><b><span class="num">3</span>Forward kinematics: Fetch's Bollywood dance</b>
+    <span>Forward kinematics from a real URDF, and a 45-state FSM choreography of a Bollywood routine for the Fetch
+      robot. <span class="when">Completed October 19, 2026.</span></span></a>
+  <div class="card"><b><span class="num">4</span>Inverse kinematics</b>
+    <span>The manipulator Jacobian of any chain in a URDF, and gradient-descent IK with the Jacobian transpose and the
+      (damped) pseudoinverse.</span></div>
+  <a class="card" href="project5/index.html"><b><span class="num">5</span>Motion planning (extra credit)</b>
+    <span>RRT-Connect for a point in a maze and in a robot's configuration space, with my own collision checker.
+      <span class="when">Completed December 13, 2026.</span></span></a>
+  <a class="card" href="project6/index.html"><b><span class="num">6</span>Real robots: RX200 and MBot Omni (simulated)</b>
+    <span>The course's lab arm running its wave choreography on my Project 3 runtime, and the MBot Omni driving
+      through a doorway with my Project 5 planner. Interactive simulations in place of hardware videos.</span></a>
+
+  <h2>What I learned this semester</h2>
+  <p><strong>Specs before code.</strong> Every project came with an exact contract, and a black-box autograder
+    held me to it. Some of my most useful work was reading the spec carefully: which comparisons are inclusive,
+    which joints wrap around, and what has to be rejected. A system that is almost right fails in ways that are hard
+    to see.</p>
+  <p><strong>Frames, frames, frames.</strong> From forward kinematics to collision checking, most of my bugs were
+    a transform applied in the wrong order or a point left in the wrong frame. Writing the rotation math myself,
+    with no library, is what finally made it stick.</p>
+  <p><strong>Building in layers.</strong> Because every project reused the last one, early design decisions kept
+    coming back. Reading lines until the newline instead of using a fixed buffer, and keeping services responsive
+    while one is busy, mattered again in Project 5 when a single robot description or planned path became one very
+    long message.</p>
+  <p><strong>Simulation is not the robot.</strong> I did not get to run the hardware demos, but preparing for
+    them showed me how much the real world adds: servos that stop short, motors that stall, an arm that falls
+    without torque. I would like to close that gap next.</p>
 </main>
 </body>
 </html>

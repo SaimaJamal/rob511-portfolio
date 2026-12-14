@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Project 6 — RX200 and MBot Omni (simulated)</title>
+<meta name="claude:search" content="Simulated lab robots: a rotatable 3-D replay of an RX200 robot arm performing a wave choreography, and a top-down animation of an MBot Omni mobile robot driving through a doorway. Notes what running on real hardware would require.">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main>
+  <nav><a href="../index.html">← ROB 511 portfolio</a></nav>
+  <h1>Project 6: the RX200 and the MBot Omni, simulated</h1>
+  <p class="sub">The course's two lab robots, run on my own runtimes instead of on the hardware.</p>
+  <span class="meta">December 14, 2026</span><span class="meta">Simulation only</span>
+
+  <p class="note">I did not get a chance to run the hardware demos or record videos on the physical robots this semester.
+    In place of those videos, both robots below are <strong>interactive simulations</strong>: each one is driven by my own runtime, exactly as the real robot would
+    be, but nothing here moved a motor. I have kept the hardware path in mind, and the last section describes what
+    would change on the real robots.</p>
+
+  <h2>Trossen RX200: the wave choreography</h2>
+  <div class="sim" id="wave"></div>
+  <p class="caption">Click a pose to jump to it, drag the view to rotate, or scrub the timeline.</p>
+  <p class="caption" id="wave-caption"></p>
+  <p>This is the course's RX200 wave (<code>rx200_wave.json</code>) running on my <strong>Project 3</strong> runtime
+    in demo mode. The real RX200 description (<code>rx200.urdf</code>, unmodified) is loaded through
+    <code>/param_server/set_param</code>. My <code>finite_state_machine</code> publishes each setpoint, and my
+    <code>joint_state_publisher</code> moves the joints toward it. My <code>robot_state_publisher</code> and
+    <code>robot_world_state_publisher</code> then compute every link's pose on <code>/xform_world</code>. I recorded
+    those messages, and the drawing above places each link at its recorded position. The lines are the joints'
+    parent–child connections, not the arm's real shape.</p>
+  <p>The choreography raises the arm out of its cradle, then waves left and right by swinging the waist and
+    twisting the wrist, holding each pose until every joint is within 0.1 rad of its target.</p>
+
+  <h2>MBot Omni: driving through a doorway</h2>
+  <div class="sim" id="omni"></div>
+  <p class="caption" id="omni-caption"></p>
+  <p>The MBot Omni is the course's holonomic mobile robot: three omni wheels let it move in <em>x</em> and
+    <em>y</em> and turn at the same time. That makes it a perfect fit for my <strong>Project 5</strong> planner with
+    <code>base_dofs: true</code>, which plans over <code>base/x</code>, <code>base/y</code> and
+    <code>base/yaw</code> together. I wrote a simple description for it: a 0.2 m disc for the chassis and a small
+    cylinder for the lidar, sized from the course's 3-D model of the robot. The room has an interior wall made of
+    spheres with a single 0.5 m doorway, and some furniture. The robot has to get from one side of the wall to the
+    other and turn around on the way. Every point of the path was checked: the chassis stays inside the room and
+    clear of every obstacle.</p>
+
+  <h2>What the real robots would need</h2>
+  <p>Both robots were designed to connect to the same kind of runtime I built all semester, which is what made
+    simulating them straightforward:</p>
+  <ul>
+    <li><strong>RX200.</strong> The course driver is just another client of port 9095. In its closed-loop mode it
+      replaces my <code>joint_state_publisher</code>: it takes setpoints from <code>/joint_trajectory</code>, moves
+      the DYNAMIXEL servos, and publishes the arm's <em>measured</em> angles on <code>/joint_states</code>. My FSM's
+      arrival test then waits for the real arm instead of the simulation. The choreography above already uses the
+      hardware-sized tolerance of 0.1 rad, because a real servo carrying weight parks a few hundredths of a radian
+      short of its goal.</li>
+    <li><strong>MBot Omni.</strong> The robot runs an MBot Bridge server on a websocket. A planner reads the robot's
+      SLAM map and pose, plans locally, and publishes a list of waypoints for the robot's own controller to follow.
+      My planner's path would become that waypoint list, with the map's occupied cells taking the place of the
+      spheres.</li>
+  </ul>
+
+  <h2>What I learned</h2>
+  <p>Reading through the hardware material taught me how much a simulation hides. In simulation, my joints arrive
+    exactly and instantly; a real servo stops short under load, can stall against an obstacle, and an arm with no
+    brakes falls the moment torque is removed. The RX200 driver spends most of its code on exactly those problems:
+    clamping every goal to two sets of limits, limiting how fast anything can move, and refusing a goal more than
+    half a turn away.</p>
+  <p>It also showed me the value of the design choice the course made in Project 1: because every piece speaks the
+    same small TCP/JSON protocol, a real robot is just one more client. Swapping the simulated arm for the physical
+    one would change which program publishes <code>/joint_states</code>, and nothing in my kinematics or planning
+    code would need to change.</p>
+
+  <h2>Credits</h2>
+  <p class="credit">RX200 description and wave choreography: course materials; the URDF comes from
+    <a href="https://github.com/tianyiy-tim/rx200-rob380">tianyiy-tim/rx200-rob380</a>, based on the Interbotix RX200 description.<br>
+    MBot Omni: dimensions taken from the course's model of the robot; the simplified description is my own.</p>
+</main>
+<script src="../sim.js"></script>
+<script src="data/rx200_wave.js"></script>
+<script src="../project5/data/omni_plan.js"></script>
+<script>
+"use strict";
+// ---- RX200 wave, recorded /xform_world ----
+(() => {
+  const D = window.RX200_WAVE, box = document.getElementById("wave");
+  let frame = 0;
+  const cv = Sim.canvas(box, 16 / 10, () => draw());
+  const v = Sim.view3d(cv, [0.1, 0, 0.3], 0.85, () => draw());
+  const ee = D.frames.map((f) => f.p["rx200/ee_arm_link"]).filter(Boolean);
+  function draw() {
+    const ctx = cv.ctx, p = D.frames[frame].p, ink = Sim.css("--robot");
+    ctx.fillStyle = Sim.css("--bg"); ctx.fillRect(0, 0, cv.w(), cv.h());
+    Sim.grid(ctx, v, -0.3, 0.5, -0.4, 0.4, 0.1, Sim.css("--rule"));
+    Sim.line(ctx, ee.slice(0, frame + 1).slice(-40).map(v.project), Sim.withAlpha(Sim.css("--path"), 0.7), 2);
+    for (const [a, b] of D.edges) {
+      if (!p[a] || !p[b]) continue;
+      Sim.line(ctx, [v.project(p[a]), v.project(p[b])], ink, 5);
+    }
+    for (const [, b] of D.edges) if (p[b]) Sim.disc(ctx, v.project(p[b]), 4.5, Sim.css("--accent"), Sim.css("--bg"));
+    ctx.fillStyle = Sim.css("--muted"); ctx.font = "13px system-ui";
+    ctx.fillText("drag to rotate", 10, cv.h() - 10);
+  }
+  const marks = [], seen = {};
+  D.frames.forEach((fr, i) => {
+    if (fr.state && !seen[fr.state]) {  // one button per pose, at its first appearance
+      seen[fr.state] = true;
+      marks.push({ label: fr.state.replace("_", " "), frame: i });
+    }
+  });
+  Sim.player(box, D.frames.length, 7, (f) => { frame = f; draw(); },
+             (f) => `${D.frames[f].t.toFixed(1)} s · ${D.frames[f].state || ""}`, marks);
+  document.getElementById("wave-caption").textContent =
+    `${D.frames.length} frames of /xform_world recorded over ${D.frames[D.frames.length - 1].t.toFixed(0)} s ` +
+    `from my Project 3 runtime, replayed at the recorded rate. The orange trail is the end effector.`;
+})();
+
+// ---- MBot Omni, top-down ----
+(() => {
+  const D = window.OMNI_PLAN, box = document.getElementById("omni");
+  const lo = D.scene.boundary.min, hi = D.scene.boundary.max, W = hi[0] - lo[0], H = hi[1] - lo[1];
+  const ix = D.joint_names.indexOf("base/x"), iy = D.joint_names.indexOf("base/y"), iw = D.joint_names.indexOf("base/yaw");
+  let frame = 0;
+  const cv = Sim.canvas(box, W / H, () => draw());
+  const P = (x, y) => [(x - lo[0]) / W * cv.w(), (hi[1] - y) / H * cv.h()];
+  function draw() {
+    const ctx = cv.ctx, s = cv.w() / W;
+    ctx.fillStyle = Sim.css("--bg"); ctx.fillRect(0, 0, cv.w(), cv.h());
+    ctx.strokeStyle = Sim.css("--rule"); ctx.lineWidth = 1;
+    for (let x = 0; x <= W; x += 0.5) Sim.line(ctx, [P(x, lo[1]), P(x, hi[1])], Sim.css("--rule"), 1);
+    for (let y = 0; y <= H; y += 0.5) Sim.line(ctx, [P(lo[0], y), P(hi[0], y)], Sim.css("--rule"), 1);
+    for (const o of D.scene.spheres) Sim.disc(ctx, P(o.center[0], o.center[1]), o.radius * s, Sim.withAlpha(Sim.css("--obstacle"), 0.6), null);
+    const xy = D.positions.map((q) => P(q[ix], q[iy]));
+    Sim.line(ctx, xy, Sim.withAlpha(Sim.css("--path"), 0.3), 2, [4, 4]);
+    Sim.line(ctx, xy.slice(0, frame + 1), Sim.css("--path"), 2.5);
+    const q = D.positions[frame], c = P(q[ix], q[iy]), yaw = q[iw];
+    Sim.disc(ctx, c, 0.1 * s, Sim.withAlpha(Sim.css("--card"), 0.95), Sim.css("--robot"));
+    Sim.disc(ctx, c, 0.035 * s, Sim.css("--robot"), null);                       // lidar
+    Sim.line(ctx, [c, [c[0] + Math.cos(yaw) * 0.1 * s, c[1] - Math.sin(yaw) * 0.1 * s]], Sim.css("--accent"), 3);
+    ctx.fillStyle = Sim.css("--muted"); ctx.font = "13px system-ui";
+    ctx.fillText("4 m × 3 m room, seen from above; the orange tick is the robot's heading", 10, cv.h() - 10);
+  }
+  const door = D.positions.findIndex((q) => q[ix] >= 2.0);
+  Sim.player(box, D.positions.length, 30, (f) => { frame = f; draw(); },
+             (f) => `heading ${(D.positions[f][iw] * 180 / Math.PI).toFixed(0)}°`,
+             [{ label: "start", frame: 0 }, { label: "through the doorway", frame: Math.max(door, 0) },
+              { label: "goal, turned around", frame: D.positions.length - 1 }]);
+  document.getElementById("omni-caption").textContent =
+    `Recorded reply from my Project 5 runtime: ${D.iterations} RRT iterations, ` +
+    `${D.checks.toLocaleString()} validity checks, ${D.planning_time} s, ${D.positions.length} path points ` +
+    `(no coordinate changes by more than 0.05 between points).`;
+})();
+</script>
+</body>
+</html>

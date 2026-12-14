@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Project 3 — Fetch Dances</title>
+<title>Project 3 — Fetch Bollywood Dance</title>
+<meta name="claude:search" content="A project page showing a Fetch robot performing a Bollywood dance choreography in a video, driven by forward kinematics and a finite state machine. Includes a move-by-move table, how the viewer was built, and reflections.">
 <style>
   :root { --bg: #faf8f5; --ink: #1d1d1f; --muted: #5f5f66; --rule: #e4e0d9; --accent: #c2410c; --card: #fff; }
   @media (prefers-color-scheme: dark) {
@@ -29,14 +30,17 @@
         overflow-x: auto; font-size: 14px; line-height: 1.45; }
   pre code { border: 0; padding: 0; background: none; }
   .credit { color: var(--muted); font-size: 15px; }
+  .meta { display: inline-block; font-size: 14px; color: var(--muted); border: 1px solid var(--rule);
+          border-radius: 999px; padding: 1px 10px; margin: 0 0 20px; background: var(--card); }
   a { color: var(--accent); }
 </style>
 </head>
 <body>
 <main>
-  <nav><a href="../">← ROB 511 portfolio</a></nav>
-  <h1>Project 3: Fetch dances</h1>
+  <nav><a href="../index.html">← ROB 511 portfolio</a></nav>
+  <h1>Project 3: Fetch's Bollywood dance</h1>
   <p class="sub">Forward kinematics from a URDF, driven through a finite state machine choreography.</p>
+  <p class="meta">Completed October 19, 2026</p>
 
   <video controls playsinline preload="metadata" src="fetch_bollywood.mp4"></video>
   <p class="caption">Fetch performing the choreography in my viewer. Every link is placed from my runtime's
@@ -98,6 +102,16 @@ group.matrix.fromArray(entry.matrix);   // column-major 4x4, exactly as publishe
     (<code>R = Rz·Ry·Rx</code>), axis-angle rotation, each joint's <code>T_origin · T_motion(q)</code>, and the tree
     traversal from the root are written from scratch. The runtime passes 38 tests, including black-box tests over TCP
     in the style of the autograder.</p>
+
+  <h2>What I learned</h2>
+  <p>This was the project where the math turned into something I could watch. Getting a real robot description to
+    load, with its root link not listed first and its rotations in fixed-axis roll-pitch-yaw, taught me to trust the
+    spec over my intuition. Composing transforms in the wrong order gives a robot that looks almost right, which is
+    harder to debug than one that is obviously broken.</p>
+  <p>Choreographing the dance was the fun part, and it made me think like a roboticist: Fetch has one arm and cannot
+    spin, so every move had to be translated into what its joints can actually do. It also made the finite state
+    machine concrete for me. A pose is a state, arriving is a transition, and a pause is just a state the robot is
+    already in.</p>
 
   <h2>Credits</h2>
   <p class="credit">Fetch robot description © Fetch Robotics, Inc., CC BY-NC-SA 4.0.<br>
