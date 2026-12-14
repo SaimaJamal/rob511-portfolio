@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Project 4 — Inverse Kinematics</title>
+<meta name="claude:search" content="A project page on inverse kinematics comparing the Jacobian transpose, the pseudoinverse and damped least squares. Three planar robot arms step toward the same target side by side, with a convergence chart and a switch between a reachable target and one out of reach, followed by reflections.">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main>
+  <nav><a href="../index.html">← ROB 511 portfolio</a></nav>
+  <h1>Project 4: Inverse kinematics</h1>
+  <p class="sub">Which joint angles put the hand where I want it? Gradient descent on the Jacobian, three ways.</p>
+  <span class="meta">Python, standard library only</span><span class="meta">No linear-algebra library</span>
+
+  <p>Forward kinematics (Project 3) answers "where is the hand, given the joint angles?". Inverse kinematics asks
+    the reverse question, and for a general robot there is no formula for it. My IK services compute the
+    <strong>manipulator Jacobian</strong> <code>J</code> of any chain in a URDF (how the hand moves when each joint
+    moves a little), then step the joints downhill on the error between the hand and the target, over and over.
+    The interesting part is how to turn the error <code>e</code> into a joint step <code>Δq</code>.</p>
+
+  <h2>Three solvers, same arm, same target</h2>
+  <div class="sim" id="ik"></div>
+  <p class="caption" id="ik-caption"></p>
+  <ul>
+    <li><strong>Jacobian transpose</strong>, <code>Δq = α·Jᵀe</code>. Cheap, with no matrix to invert, and it always
+      points downhill. But the step size depends on how far away the target is, so far from the target it
+      lunges, and close to it it crawls.</li>
+    <li><strong>Pseudoinverse</strong>, <code>Δq = α·J⁺e</code>. It solves for the joint step that moves the hand
+      straight toward the target, so it converges fastest when the target is reachable. Near a
+      <em>singularity</em>, such as the arm fully stretched toward a target it cannot reach, <code>J⁺</code> blows up
+      and the arm thrashes.</li>
+    <li><strong>Damped least squares</strong>, <code>Δq = α·Jᵀ(JJᵀ + λ²I)⁻¹e</code>. The damping
+      <code>λ</code> trades a little speed for stability: it behaves like the pseudoinverse far from singularities
+      and stays calm near them. On the out-of-reach target it settles as close as the arm can physically get.</li>
+  </ul>
+  <p>Each frame is one call to my <code>/ik/solve_robot_step</code> service with step length
+    <code>α = 0.25</code>, on a planar three-link arm (1.0, 0.8 and 0.6 m) loaded as a URDF.</p>
+
+  <h2>Under the hood</h2>
+  <p>The Jacobian columns come straight from forward kinematics: for a revolute joint, the joint's axis crossed
+    with the vector from the joint to the hand. With no linear-algebra library, I wrote the matrix products myself.
+    Both pseudoinverse methods solve <code>(JJᵀ + λ²I)·y = e</code> with my own Gaussian elimination. When that
+    matrix is singular (no damping, at a singularity), they fall back to an eigen-decomposition I wrote, which
+    gives the true pseudoinverse. The services read the robot from my parameter server on every request, so a
+    newly loaded robot is picked up right away.</p>
+
+  <h2>What I learned</h2>
+  <p>I had done forward and inverse kinematics before, for a lunar cableway project, so the idea of solving for
+    joint angles was not new to me. What was new was treating the solver itself as something to compare. Running
+    the Jacobian transpose and the pseudoinverse side by side on the same arm made the trade-offs real: one is
+    simple and always heads downhill but crawls, the other is fast but fragile near singularities, and damping is
+    the knob in between. I now think of an IK solver as a design choice, not a single formula.</p>
+  <p>It was also the first time I wrapped IK as a service on a runtime of my own, behind the gateway, reading the
+    robot from a parameter server and handling a robot that changes while it is running. That plumbing was new to
+    me, and it is what let me reuse this work in Project 5.</p>
+</main>
+<script src="../sim.js"></script>
+<script src="data/ik.js"></script>
+<script>
+"use strict";
+{
+  const D = window.IK, box = document.getElementById("ik");
+  const methods = [["transpose", "--s3"], ["pinv", "--s4"], ["dls", "--s1"]];
+  let target = "reachable", frame = 0;
+  Sim.toggles(box, Object.entries(D.targets).map(([k, t]) => ({ key: k, label: t.label })), [target], false,
+              (k) => { target = k; draw(); caption(); });
+  const cv = Sim.canvas(box, 16 / 9, () => draw());
+  box.append(box.querySelector("canvas"));
+  const count = D.runs["reachable/dls"].frames.length;
+  function draw() {
+    const ctx = cv.ctx, w = cv.w(), h = cv.h(), t = D.targets[target].xy;
+    ctx.fillStyle = Sim.css("--bg"); ctx.fillRect(0, 0, w, h);
+    const pw = w / 3, ph = h * 0.6, s = Math.min(pw, ph) / 6.0;
+    methods.forEach(([m, c], i) => {
+      const run = D.runs[`${target}/${m}`], f = run.frames[frame], col = Sim.css(c);
+      const cx = pw * i + pw / 2, cy = ph / 2 + 8;
+      const P = (x, y) => [cx + x * s, cy - y * s];
+      ctx.strokeStyle = Sim.css("--rule"); ctx.beginPath(); ctx.arc(cx, cy, 2.4 * s, 0, 2 * Math.PI); ctx.stroke();
+      const trail = run.frames.slice(0, frame + 1).map((g) => g.pts[3]);
+      Sim.line(ctx, trail.map((p) => P(p[0], p[1])), Sim.withAlpha(col, 0.45), 1.5);
+      Sim.arm2d(ctx, f.pts, P, col, 4);
+      const tp = P(t[0], t[1]);
+      Sim.line(ctx, [[tp[0] - 6, tp[1] - 6], [tp[0] + 6, tp[1] + 6]], Sim.css("--ink"), 2);
+      Sim.line(ctx, [[tp[0] - 6, tp[1] + 6], [tp[0] + 6, tp[1] - 6]], Sim.css("--ink"), 2);
+      ctx.fillStyle = col; ctx.font = "600 13px system-ui"; ctx.textAlign = "center";
+      ctx.fillText(D.methods[m], cx, 14);
+      ctx.fillStyle = Sim.css("--muted"); ctx.font = "12px system-ui";
+      ctx.fillText(`error ${f.err < 0.001 ? f.err.toExponential(1) : f.err.toFixed(3)} m`, cx, ph + 4);
+      ctx.textAlign = "left";
+    });
+    const series = methods.map(([m, c]) => ({ color: Sim.css(c), data: D.runs[`${target}/${m}`].frames.map((f) => Math.log10(Math.max(f.err, 1e-6))) }));
+    Sim.chart(ctx, 56, ph + 18, w - 66, h - ph - 40, series, frame,
+              { min: -6, max: 0.5, count, title: "hand-to-target error (m, log scale)", xlabel: `step 0 → ${count - 1}`,
+                fmt: (v) => (10 ** v < 0.01 ? (10 ** v).toExponential(0) : (10 ** v).toFixed(2)) });
+  }
+  Sim.player(box, count, 12, (f) => { frame = f; draw(); }, (f) => `step ${f}`,
+             [{ label: "start", frame: 0 }, { label: "step 10", frame: 10 }, { label: "step 30", frame: 30 },
+              { label: "end", frame: count - 1 }]);
+  function caption() {
+    const r = (m) => D.runs[`${target}/${m}`].frames, best = (m) => r(m).findIndex((f) => f.err < 0.01);
+    document.getElementById("ik-caption").textContent = target === "reachable"
+      ? `Steps to get within 1 cm: transpose ${best("transpose")}, pseudoinverse ${best("pinv")}, damped least squares ${best("dls")}.`
+      : `The target is 2.8 m from the base and the arm is 2.4 m long, so the best possible error is 0.4 m. ` +
+        `Final error after ${count - 1} steps: transpose ${r("transpose")[count - 1].err.toFixed(3)} m, ` +
+        `pseudoinverse ${r("pinv")[count - 1].err.toFixed(3)} m, damped least squares ${r("dls")[count - 1].err.toFixed(3)} m.`;
+  }
+  caption();
+}
+</script>
+</body>
+</html>

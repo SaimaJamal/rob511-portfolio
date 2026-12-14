@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Project 1 — A* Search</title>
+<meta name="claude:search" content="A project page on A* search over a 2-D occupancy grid, with an animated replay of the search expanding cells across a maze. Buttons switch between heuristics (none, Manhattan, Euclidean, weighted) to compare how many cells each explores and how long a path it finds, with bar charts and reflections.">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<main>
+  <nav><a href="../index.html">← ROB 511 portfolio</a></nav>
+  <h1>Project 1: A* search</h1>
+  <p class="sub">My own publish/subscribe runtime, and an A* planner on an occupancy grid.</p>
+  <span class="meta">Python, standard library only</span><span class="meta">No ROS</span>
+
+  <p>Project 1 had two halves. The first was the foundation for the whole course: a small ROS-like
+    publish/subscribe system with a TCP/JSON gateway on port 9095, so independent programs (and the autograder)
+    can publish topics and call services. The second was a planner on top of it: A* search over a 2-D occupancy
+    grid, using a binary min-heap I wrote myself.</p>
+
+  <h2>Watch it search</h2>
+  <div class="sim" id="astar"></div>
+  <div class="legend">
+    <span><i style="background:var(--s1)"></i>expanded (closed) cells, lighter = earlier</span>
+    <span><i style="background:var(--path)"></i>path found</span>
+    <span><i style="background:var(--obstacle)"></i>walls</span>
+  </div>
+  <p class="caption">Pick a heuristic, then play or scrub. Each run is my <code>find_path</code> from
+    <code>src/a_star.py</code>, unchanged except for the heuristic function, recording each cell as it is
+    expanded. 4-connected moves, each costing 1.</p>
+
+  <h3>The same maze, four heuristics</h3>
+  <div class="bars" id="bars"></div>
+  <p>A* expands the cell with the smallest <code>f = g + h</code>: <code>g</code> is the exact cost so far and
+    <code>h</code> is a guess of the cost still to go. The guess decides how hard the search works:</p>
+  <ul>
+    <li><strong>No heuristic</strong> (<code>h = 0</code>) is Dijkstra's algorithm. It is still optimal, but it
+      spreads out evenly in every direction.</li>
+    <li><strong>Manhattan distance</strong> is what my planner uses. With 4-connected moves the robot can never
+      reach the goal in fewer steps than <code>|dx| + |dy|</code>, so it never overestimates
+      (it is <em>admissible</em>). It is also the tightest such guess, which is why it expands the fewest cells of
+      the optimal methods.</li>
+    <li><strong>Euclidean distance</strong> is admissible too, but on this grid it underestimates more, so the
+      search wanders more.</li>
+    <li><strong>Weighted Manhattan</strong> (×3) overestimates. It rushes toward the goal and expands far fewer
+      cells, but it is no longer guaranteed optimal, and here its path really is longer.</li>
+  </ul>
+
+  <h2>Under the hood</h2>
+  <p>The frontier pops the entry with the smallest priority using my own heap sort. The map arrives as an
+    <code>OccupancyGrid</code> message on <code>/map</code>: cells under 50 are free, and world coordinates convert to cells
+    through the map's origin and resolution. The planner answers over the gateway, which handles many clients at
+    once, newline-delimited JSON, and service calls forwarded between clients.</p>
+
+  <h2>What I learned</h2>
+  <p>I did not know A* before this project. I had heard of shortest-path search, but not how a heuristic changes
+    the search, or what makes one heuristic better than another. Building it myself made the ideas concrete:
+    the heuristic has to fit the <em>metric</em> of the problem. Manhattan distance matches a robot that moves in
+    four directions, Euclidean matches one that can move in any direction, and choosing the wrong one either wastes
+    effort or gives up the guarantee of the shortest path. Seeing the expanded cells side by side, the difference
+    between "admissible" and "fast" stopped being a definition and became something I could see.</p>
+  <p>The other half was just as new to me: the publish/subscribe gateway. I had never built the communication
+    layer underneath robot software before. It turned out to be the part of Project 1 I used most, because every
+    later project in the course ran on it.</p>
+</main>
+<script src="../sim.js"></script>
+<script src="data/astar.js"></script>
+<script>
+"use strict";
+{
+  const D = window.ASTAR, box = document.getElementById("astar");
+  const order = ["dijkstra", "manhattan", "euclidean", "weighted"];
+  let key = "manhattan", frame = 0, player = null;
+  Sim.toggles(box, order.map((k) => ({ key: k, label: D.runs[k].label })), [key], false, (k) => {
+    key = k; build();
+  });
+  const cv = Sim.canvas(box, D.width / D.height, () => draw());
+  box.append(box.querySelector("canvas"));  // keep the canvas below the buttons
+  const run = () => D.runs[key];
+  const total = () => run().expanded.length + 30;  // 30 extra frames to draw the path
+  function draw() {
+    const ctx = cv.ctx, s = cv.w() / D.width, r = run();
+    ctx.fillStyle = Sim.css("--bg"); ctx.fillRect(0, 0, cv.w(), cv.h());
+    const Y = (y) => (D.height - 1 - y) * s;  // y up
+    for (let y = 0; y < D.height; y++) for (let x = 0; x < D.width; x++)
+      if (D.data[y * D.width + x] >= 50) { ctx.fillStyle = Sim.css("--obstacle"); ctx.fillRect(x * s, Y(y), s, s); }
+    const n = Math.min(frame, r.expanded.length), blue = Sim.css("--s1");
+    for (let i = 0; i < n; i++) {
+      const [x, y] = r.expanded[i];
+      ctx.fillStyle = Sim.withAlpha(blue, 0.18 + 0.5 * (i / r.expanded.length));
+      ctx.fillRect(x * s + 1, Y(y) + 1, s - 2, s - 2);
+    }
+    if (frame >= r.expanded.length) {
+      const m = Math.round(r.path.length * Math.min(1, (frame - r.expanded.length) / 20));
+      Sim.line(ctx, r.path.slice(0, Math.max(m, 1)).map(([x, y]) => [x * s + s / 2, Y(y) + s / 2]), Sim.css("--path"), Math.max(3, s / 3));
+    }
+    for (const [c, col] of [[D.start, Sim.css("--s2")], [D.goal, Sim.css("--path")]])
+      Sim.disc(ctx, [c[0] * s + s / 2, Y(c[1]) + s / 2], s * 0.45, col, Sim.css("--bg"));
+  }
+  function build() {
+    if (player) player.stop();
+    box.querySelectorAll(".controls, .chips").forEach((e) => e.remove());
+    frame = 0;
+    const r = run();
+    player = Sim.player(box, total(), 60, (f) => { frame = f; draw(); },
+      (f) => f < r.expanded.length ? `${f} cells expanded` : `${r.expanded.length} expanded · path ${r.path.length - 1} steps`,
+      [{ label: "start", frame: 0 }, { label: "halfway", frame: Math.round(r.expanded.length / 2) },
+       { label: "path found", frame: total() - 1 }]);
+  }
+  build();
+
+  // comparison bars
+  const most = Math.max(...order.map((k) => D.runs[k].expanded.length));
+  const best = Math.min(...order.map((k) => D.runs[k].path.length - 1));
+  document.getElementById("bars").innerHTML =
+    "<div><b>Heuristic</b><b>Cells expanded</b><b class='num'>expanded · path</b></div>" +
+    order.map((k) => {
+      const r = D.runs[k], len = r.path.length - 1;
+      return `<div><span>${r.label}</span><span><span class="bar" style="display:block;width:${100 * r.expanded.length / most}%"></span></span>` +
+             `<span class="num">${r.expanded.length} · ${len}${len > best ? " (longer)" : ""}</span></div>`;
+    }).join("");
+}
+</script>
+</body>
+</html>

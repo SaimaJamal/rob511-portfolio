@@ -10,8 +10,6 @@
 <style>
   main { padding-top: 40px; }
   h1 { margin-top: 0; }
-  div.card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
-             padding: 16px 18px; margin-bottom: 12px; }
   .card span.num { display: inline; color: var(--muted); font-size: inherit; font-variant-numeric: tabular-nums; margin-right: 8px; }
   .card span.when { display: inline; }
 </style>
@@ -29,18 +27,18 @@
   <p>These pages show what that system can do, and what I took away from building it.</p>
 
   <h2>Projects</h2>
-  <div class="card"><b><span class="num">1</span>A* search</b>
-    <span>A ROS-like publish/subscribe runtime and gateway, and an A* planner on a 2-D occupancy grid with my own
-      binary min-heap. Everything after this builds on that runtime.</span></div>
-  <div class="card"><b><span class="num">2</span>Pendularm</b>
-    <span>A 2- and 3-link arm simulated from its Lagrangian dynamics, with four numerical integrators to compare
-      (Euler, midpoint, Verlet and RK4), and a PID controller holding it on target.</span></div>
+  <a class="card" href="project1/index.html"><b><span class="num">1</span>A* search</b>
+    <span>A ROS-like publish/subscribe runtime and gateway, and an A* planner on a 2-D occupancy grid. Watch the
+      search expand and compare four heuristics.</span></a>
+  <a class="card" href="project2/index.html"><b><span class="num">2</span>Pendularm</b>
+    <span>An arm simulated from its Lagrangian dynamics. Race Euler, midpoint, Verlet and RK4 on the same falling
+      arm, and compare P, PD and PID control.</span></a>
   <a class="card" href="project3/index.html"><b><span class="num">3</span>Forward kinematics: Fetch's Bollywood dance</b>
     <span>Forward kinematics from a real URDF, and a 45-state FSM choreography of a Bollywood routine for the Fetch
       robot. <span class="when">Completed October 19, 2026.</span></span></a>
-  <div class="card"><b><span class="num">4</span>Inverse kinematics</b>
-    <span>The manipulator Jacobian of any chain in a URDF, and gradient-descent IK with the Jacobian transpose and the
-      (damped) pseudoinverse.</span></div>
+  <a class="card" href="project4/index.html"><b><span class="num">4</span>Inverse kinematics</b>
+    <span>The manipulator Jacobian and gradient-descent IK. Jacobian transpose, pseudoinverse and damped least
+      squares side by side, on a reachable target and an impossible one.</span></a>
   <a class="card" href="project5/index.html"><b><span class="num">5</span>Motion planning (extra credit)</b>
     <span>RRT-Connect for a point in a maze and in a robot's configuration space, with my own collision checker.
       <span class="when">Completed December 13, 2026.</span></span></a>

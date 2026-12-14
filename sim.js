@@ -52,7 +52,7 @@ const Sim = (() => {
       });
       container.append(row);
     }
-    let frame = 0, playing = true, last = 0, hold = 0;
+    let frame = 0, playing = true, last = 0, hold = 0, dead = false;
     function show(f) {
       frame = f; range.value = f; onFrame(f);
       readout.textContent = label ? label(f) : `${f + 1} / ${count}`;
@@ -68,6 +68,7 @@ const Sim = (() => {
     new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(container);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(false);
     function tick(t) {
+      if (dead) return;
       if (playing && visible && t - last >= 1000 / (fps * +speed.value)) {
         last = t;
         if (frame === count - 1) {
@@ -78,7 +79,7 @@ const Sim = (() => {
     }
     show(0);
     requestAnimationFrame(tick);
-    return { redraw: () => show(frame) };
+    return { redraw: () => show(frame), stop: () => { dead = true; } };
   }
 
   // Orthographic 3-D view, z up, drag to orbit.
@@ -166,5 +167,63 @@ const Sim = (() => {
     for (let y = y0; y <= y1 + 1e-9; y += step) line(ctx, [v.project([x0, y, 0]), v.project([x1, y, 0])], color, 1);
   }
 
-  return { css, withAlpha, canvas, player, view3d, line, disc, drawSolids, grid };
+  // A small line chart in the rectangle (x, y, w, h). series: [{color, data: [numbers], label}].
+  // A vertical cursor marks `at`. Values past a series' end are simply not drawn.
+  function chart(ctx, x, y, w, h, series, at, o) {
+    const n = Math.max(...series.map((s) => s.data.length));
+    const all = series.flatMap((s) => s.data).filter(Number.isFinite);
+    let lo = o.min !== undefined ? o.min : Math.min(...all), hi = o.max !== undefined ? o.max : Math.max(...all);
+    if (hi - lo < 1e-9) { hi += 1; lo -= 1; }
+    const X = (i) => x + (i / Math.max(1, (o.count || n) - 1)) * w;
+    const Y = (v) => y + h - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * h;
+    ctx.strokeStyle = css("--rule"); ctx.lineWidth = 1; ctx.strokeRect(x, y, w, h);
+    if (lo < 0 && hi > 0) line(ctx, [[x, Y(0)], [x + w, Y(0)]], css("--rule"), 1, [3, 3]);
+    ctx.fillStyle = css("--muted"); ctx.font = "12px system-ui";
+    ctx.textAlign = "right"; ctx.fillText(o.fmt ? o.fmt(hi) : hi.toFixed(2), x - 4, y + 10);
+    ctx.fillText(o.fmt ? o.fmt(lo) : lo.toFixed(2), x - 4, y + h);
+    ctx.textAlign = "left"; if (o.title) ctx.fillText(o.title, x + 6, y + 14);
+    if (o.xlabel) { ctx.textAlign = "right"; ctx.fillText(o.xlabel, x + w, y + h + 14); ctx.textAlign = "left"; }
+    for (const s of series) {
+      ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.beginPath();
+      let pen = false;
+      s.data.forEach((v, i) => {
+        if (!Number.isFinite(v)) { pen = false; return; }
+        pen ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)); pen = true;
+      });
+      ctx.stroke();
+      if (at < s.data.length && Number.isFinite(s.data[at])) disc(ctx, [X(at), Y(s.data[at])], 3.5, s.color, null);
+    }
+    line(ctx, [[X(at), y], [X(at), y + h]], withAlpha(css("--ink"), 0.35), 1);
+  }
+
+  // Planar arm from joint points [[x, y], ...] in world metres; P maps world to pixels.
+  function arm2d(ctx, pts, P, color, width) {
+    const px = pts.map((p) => P(p[0], p[1]));
+    line(ctx, px, color, width || 5);
+    px.forEach((p, i) => disc(ctx, p, i === 0 ? 6 : 4, i === 0 ? css("--ink") : color, css("--bg")));
+  }
+
+  // Toggle buttons. options: [{key, label, color?}]; multi: several may be on.
+  function toggles(container, options, initial, multi, onChange) {
+    const row = document.createElement("div");
+    row.className = "toggles";
+    let on = new Set(initial);
+    options.forEach((o) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.key = o.key;
+      b.innerHTML = (o.color ? `<i style="background:${o.color}"></i>` : "") + o.label;
+      b.onclick = () => {
+        if (multi) { on.has(o.key) ? (on.size > 1 && on.delete(o.key)) : on.add(o.key); }
+        else on = new Set([o.key]);
+        paint(); onChange(multi ? [...on] : o.key);
+      };
+      row.append(b);
+    });
+    function paint() { for (const b of row.children) b.setAttribute("aria-pressed", on.has(b.dataset.key)); }
+    paint();
+    container.append(row);
+    return row;
+  }
+
+  return { css, withAlpha, canvas, player, view3d, line, disc, drawSolids, grid, chart, arm2d, toggles };
 })();
