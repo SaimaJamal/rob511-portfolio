@@ -4,69 +4,153 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>MHacks pitch — Dress Rehearsal</title>
-<meta name="claude:search" content="A hackathon pitch concept called Dress Rehearsal: a browser tool for teaching a robot a routine and rehearsing it in simulation before running it on hardware. Covers the problem, the idea, what already works, a weekend plan, and a one-minute script.">
+<title>MHacks pitch — Same Here</title>
+<meta name="claude:search" content="A hackathon pitch concept called Same Here: an AI agent for office hours that pools students with the same question so an instructor can answer them together. Includes a captioned pitch video, a clickable demo with student and instructor views, and sections on the author's time as a GSI, the opportunity, the planned result and the return.">
 <link rel="stylesheet" href="../site.css">
 <style>
-  .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0; padding: 0; list-style: none; }
-  .flow li { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; font-size: 15px; line-height: 1.45; margin: 0; }
-  .flow b { display: block; }
-  @media (max-width: 600px) { .flow { grid-template-columns: minmax(0, 1fr); } }
-  blockquote { margin: 16px 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--accent); }
+  .demo { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; font-size: 16px; }
+  .demo form { display: flex; gap: 8px; margin: 8px 0; }
+  .demo input { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); }
+  .demo button.act { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); cursor: pointer; }
+  .demo button.main { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .box { border: 1px solid var(--accent); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+  .box p { margin: 0 0 10px; } .box .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .grp { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; border-top: 1px solid var(--rule); padding: 10px 0; }
+  .grp i { width: 12px; height: 12px; border-radius: 50%; }
+  .grp small { grid-column: 2 / -1; color: var(--muted); font-size: 14px; }
+  .demo h3 { margin: 16px 0 6px; } .demo .quiet { color: var(--muted); font-size: 14px; margin: 6px 0; }
 </style>
 </head>
 <body>
 <main>
   <nav><a href="../index.html">← ROB 511 portfolio</a></nav>
-  <h1>MHacks pitch: Dress Rehearsal</h1>
-  <p class="sub">Teach a robot a routine in the browser. Rehearse it before it touches the hardware.</p>
-  <span class="meta">Pitch concept</span><span class="meta">Builds on Projects 1–6</span>
+  <h1>MHacks pitch: Same Here</h1>
+  <p class="sub">An AI agent that finds everyone in the office hours queue with the same question, so it only has to be answered once.</p>
+  <span class="meta">Pitch concept</span>
 
-  <p class="note">This is an idea for a hackathon project, not something I have entered or finished. The parts that already
-    work are my course projects, and they are listed separately below.</p>
+  <video controls playsinline preload="none" poster="same_here.jpg" src="same_here.mp4" aria-label="Captioned pitch video: students in a queue are grouped by question and answered together"></video>
+  <p class="caption">Captioned, no sound. The queue and its numbers are a made-up example.</p>
 
-  <h2>The problem</h2>
-  <p>Lab robots are shared and time on them is short. I did not get a chance to film on mine this semester. When you
-    do get a turn, a small mistake in a routine can swing an arm into a table. So beginners spend their time being careful
-    instead of being creative.</p>
+  <h2>Why I care about this</h2>
+  <p>I used to be a GSI, and this was a huge thing for me: a long queue, and the same question over and over. That was before
+    AI tools, so I had nothing like this to help, and students did not lean on AI the way they can now. They came to office
+    hours. I would like a tool that makes that time work better, not one that replaces it.</p>
 
-  <h2>The idea</h2>
-  <ol class="flow">
-    <li><b>1. Pose</b>Drag the robot's hand where you want it. Inverse kinematics finds the joint angles.</li>
-    <li><b>2. Sequence</b>Line poses up on a timeline, like editing a video.</li>
-    <li><b>3. Rehearse</b>A planner connects the poses around obstacles, and you watch the result in 3-D.</li>
-    <li><b>4. Perform</b>Send the routine you rehearsed to the real robot.</li>
-  </ol>
+  <h2>The opportunity</h2>
+  <p>Before a deadline, the office hours queue gets long, and a lot of the people in it have the same question. They don't know
+    that, so each one waits alone, and the professor or GSI explains the same thing over and over. The students at the back
+    may never get a turn.</p>
 
-  <h2>The demo</h2>
-  <video controls playsinline preload="none" poster="../project3/fetch_bollywood.jpg" src="../project3/fetch_bollywood.mp4" aria-label="Simulated Fetch robot performing a Bollywood dance"></video>
-  <p class="caption">My Project 3 Bollywood routine. I wrote its 27 moves by hand in a Python file. With Dress Rehearsal, anyone
-    could make one by dragging. Fetch robot description © Fetch Robotics, Inc., <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+  <h2>Try it</h2>
+  <div class="demo" id="demo"></div>
+  <p class="caption">A working demo of the idea with a made-up queue. It groups questions by matching keywords. The real product would use an AI
+    model to understand the question, and the summary of earlier answers is a written example.</p>
 
-  <h2>What already works</h2>
+  <h2>The planned result</h2>
   <ul>
-    <li><strong>Playing a routine:</strong> a state machine that moves a simulated robot pose by pose (<a href="../project3/index.html">Project 3</a>).</li>
-    <li><strong>Reaching a point:</strong> inverse kinematics for any robot with a URDF (<a href="../project4/index.html">Project 4</a>).</li>
-    <li><strong>Avoiding obstacles:</strong> a motion planner with its own collision checker (<a href="../project5/index.html">Project 5</a>).</li>
-    <li><strong>Talking to other programs:</strong> one small message protocol, which the course's RX200 driver also speaks (<a href="../project6/index.html">Project 6</a>).</li>
+    <li><strong>Pool the same question.</strong> "Your question matches 4 other people. Join them and get it answered together?"</li>
+    <li><strong>Always a choice.</strong> Anyone can stay in the queue for one-on-one help instead.</li>
+    <li><strong>See what was already answered.</strong> The agent keeps a running summary of the questions and answers so far, so someone
+      who joins late can check whether theirs is already there.</li>
+    <li><strong>An FAQ for Piazza.</strong> When the session ends, the summary is posted for the whole class. It explains the ideas and
+      never gives away solutions.</li>
+    <li><strong>Any class.</strong> It works on questions, not only code, so it also fits theory-heavy courses, where students are stuck on
+      a concept and not a bug.</li>
   </ul>
+  <p>An AI chatbot can only see one student's question. This sees the whole room, and it brings people to the instructor instead of
+    replacing them.</p>
+  <p>Choosing who goes next is a priority queue, the same idea A* uses in <a href="../project1/index.html">Project 1</a> to pick the next cell.
+    Here the priority is the total time a group has waited, so big pools go early and one-on-one questions still move up
+    the longer they wait.</p>
 
-  <h2>What I would build in a weekend</h2>
-  <ul>
-    <li>The browser editor: drag a hand target, save a pose, reorder the timeline.</li>
-    <li>A check for the arm hitting its own body, which my planner does not do yet.</li>
-    <li>A first run on a real RX200, starting slowly. That step is untested.</li>
-  </ul>
+  <h3>Consent and privacy</h3>
+  <p>Nothing is recorded unless the people in the session agree to it. The recording is used only to write the summary, and it is
+    deleted within 24 hours. The FAQ has no names in it, and the instructor checks it before it is posted.</p>
 
-  <h2>The one-minute version</h2>
-  <blockquote>
-    <p>This robot is doing a Bollywood dance. It took me 27 hand-typed moves to teach it, and I only ever saw it dance in simulation,
-      because robot time is scarce and a bad move can break something expensive.</p>
-    <p>Dress Rehearsal fixes both. You drag the robot's hand to make a pose and line your poses up like video clips. Our
-      planner connects them without hitting anything, and you watch the whole show in your browser first.</p>
-    <p>The kinematics, the planner and the simulator already run. This weekend is about the editor, and about getting one real
-      arm to perform a routine made by someone who has never programmed a robot.</p>
-  </blockquote>
+  <h2>The return</h2>
+  <p>The return is a benefit to society: more students helped with the same teaching staff. In the example queue:</p>
+  <div class="bars" id="bars"></div>
+  <p class="caption" id="assume"></p>
+  <p>A pilot in one course would measure the real numbers: average wait, students helped per hour, how many times an
+    answer is repeated, and whether students in a pool felt their question was really answered.</p>
 </main>
+<script src="pool.js"></script>
+<script>
+"use strict";
+{
+  const root = document.getElementById("demo"), T = Pool.TOPICS;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const btn = (text, fn, main) => { const b = el("button", "act" + (main ? " main" : ""), text); b.type = "button"; b.onclick = fn; return b; };
+  let people, done, view, ask, msg;
+  function reset() { people = Pool.people(); done = [{ topic: "setup", n: 3 }]; view = "student"; ask = null; msg = ""; draw(); }
+  const me = () => people.find((p) => p.me);
+  function join(pooled) { people.push({ text: ask.text, topic: ask.topic, waited: 0, pooled, me: true }); ask = null; msg = ""; draw(); }
+  const startFor = (pooled) => {
+    const you = { topic: ask.topic, waited: 0, pooled, me: true };
+    return Pool.order([...people, you]).groups.find((g) => g.people.includes(you)).start;
+  };
+  function student() {
+    const out = [];
+    if (me()) {
+      const g = Pool.order(people).groups.find((x) => x.people.some((p) => p.me)), b = el("div", "box");
+      b.append(el("p", "", g.people.length > 1 ? `You're in a pool with ${g.people.length - 1} other ${g.people.length === 2 ? "person" : "people"}: ${T[g.topic].label}. About ${g.start} minutes to go.`
+        : `You're in the queue for one-on-one help. About ${g.start} minutes to go.`), el("p", "quiet", "Switch to the instructor view to answer the queue."));
+      const r = el("div", "row"); r.append(btn("Leave the queue", () => { people = people.filter((p) => !p.me); draw(); })); b.append(r); out.push(b);
+      return out;
+    }
+    const f = el("form"), i = el("input"); i.placeholder = "What are you stuck on?"; i.setAttribute("aria-label", "Your question"); i.value = ask ? ask.text : ""; i.maxLength = 120;
+    const go = el("button", "act main", "Ask"); go.type = "submit"; f.append(i, go);
+    const submit = (text) => { if (!text.trim()) return; ask = { text: text.trim(), topic: Pool.match(text) }; msg = ""; draw(); };
+    f.onsubmit = (e) => { e.preventDefault(); submit(i.value); };
+    const chips = el("div", "toggles");
+    ["My program crashes when I delete a node", "My project won't build", "Can I get feedback on my essay?"].forEach((t) => { const b = el("button", "", t); b.type = "button"; b.onclick = () => submit(t); chips.append(b); });
+    out.push(f, chips);
+    if (msg) out.push(el("p", "", msg));
+    if (ask) {
+      const b = el("div", "box"), r = el("div", "row"), n = people.filter((p) => p.topic && p.topic === ask.topic && p.pooled).length;
+      const was = ask.topic && done.find((d) => d.topic === ask.topic);
+      if (was) {
+        b.append(el("p", "", `This was already answered today for ${was.n} ${was.n === 1 ? "person" : "people"}.`), el("p", "quiet", T[ask.topic].answered || "The summary of the instructor's answer would appear here."));
+        r.append(btn("That solved it", () => { ask = null; msg = "Solved without waiting."; draw(); }, true));
+      }
+      if (n) {
+        b.append(el("p", "", `Your question matches ${n} other ${n === 1 ? "person" : "people"}. Would you like to join the pool and get it answered together?`));
+        r.append(btn(`Join the pool (about ${startFor(true)} min)`, () => join(true), !was));
+      } else if (!was) b.append(el("p", "", "Nobody else is asking this right now."));
+      r.append(btn(`Stay in the queue for 1-on-1 (about ${startFor(false)} min)`, () => join(false), !n && !was));
+      b.append(r); out.push(b);
+    }
+    return out;
+  }
+  function instructor() {
+    const out = [], o = Pool.order(people);
+    out.push(el("p", "quiet", people.length ? `${people.length} people waiting, but only ${o.groups.length} different conversations.` : "The queue is empty."));
+    o.groups.forEach((g, k) => {
+      const d = el("div", "grp"), dot = el("i"), many = g.people.length > 1; dot.style.background = many ? T[g.topic].color : "var(--muted)";
+      d.append(dot, el("b", "", many ? `${T[g.topic].label} · ${g.people.length} people` : g.people[0].text + " · 1-on-1"));
+      d.append(k === 0 ? btn(many ? "Answer all at once" : "Answer", () => {
+        people = people.filter((p) => !g.people.includes(p)); if (many) done.push({ topic: g.topic, n: g.people.length }); draw();
+      }, true) : el("span", "quiet", `in ${g.start} min`));
+      if (many) d.append(el("small", "", g.people.map((p) => p.me ? "“" + p.text + "” (you)" : "“" + p.text + "”").join("  ")));
+      out.push(d);
+    });
+    out.push(el("h3", "", "Answered so far today"));
+    done.forEach((d) => out.push(el("p", "quiet", `${T[d.topic].label}: answered once for ${d.n} people`)));
+    return out;
+  }
+  function draw() {
+    const tabs = el("div", "toggles");
+    [["student", "Student view"], ["instructor", "Instructor view"]].forEach(([k, t]) => { const b = el("button", "", t); b.type = "button"; b.setAttribute("aria-pressed", view === k); b.onclick = () => { view = k; draw(); }; tabs.append(b); });
+    const r = el("button", "", "Start over"); r.type = "button"; r.onclick = reset; tabs.append(r);
+    root.replaceChildren(tabs, ...(view === "student" ? student() : instructor()));
+  }
+  reset();
+
+  const c = Pool.compare([...Pool.people(), { topic: "crash", waited: 0, pooled: true }]), m = c.oneTotal;
+  const row = (name, v, unit) => `<div><span>${name}</span><span><span class="bar" style="display:block;width:${100 * v / m}%"></span></span><span class="num">${Math.round(v)} ${unit}</span></div>`;
+  document.getElementById("bars").innerHTML = row("Average wait, one by one", c.oneAvg, "min") + row("Average wait, pooled", c.poolAvg, "min") + row("Time to clear, one by one", c.oneTotal, "min") + row("Time to clear, pooled", c.poolTotal, "min");
+  document.getElementById("assume").textContent = `Example, not data: ${c.n} people already in line, one GSI, ${Pool.ONE} minutes for each one-on-one and ${Pool.GROUP} minutes for each pool, and everyone with a match joins a pool.`;
+}
+</script>
 </body>
 </html>
