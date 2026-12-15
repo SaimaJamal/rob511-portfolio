@@ -21,6 +21,10 @@
     moves a little), then step the joints downhill on the error between the hand and the target, over and over.
     The interesting part is how to turn the error <code>e</code> into a joint step <code>Δq</code>.</p>
 
+  <h2>On the robot: three Fetches, three solvers</h2>
+  <video controls playsinline preload="none" poster="ik_fetch.jpg" src="ik_fetch.mp4" aria-label="Three simulated Fetch robots reaching with different IK solvers"></video>
+  <p class="caption">Simulation, not hardware. Each Fetch is moved by my <code>/ik/solve_robot</code> service, one iteration at a time, using the torso and all seven arm joints within their real limits. The green targets are reachable. The red one is not: the pseudoinverse thrashes, with jumps of over 2 rad in one step, while damped least squares stays smooth. IK only looks at the gripper, so nothing here stops an arm from brushing its own body; avoiding collisions is Project 5's job. Fetch robot description © Fetch Robotics, Inc., <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+
   <h2>Three solvers, same arm, same target</h2>
   <div class="sim" id="ik"></div>
   <p class="caption" id="ik-caption"></p>

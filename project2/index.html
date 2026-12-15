@@ -21,6 +21,10 @@
     solves for the joint accelerations and hands them to one of four numerical integrators. A PID controller can
     then hold the arm at a target. All of it runs as nodes on my Project 1 runtime and speaks over its gateway.</p>
 
+  <h2>On the robot: three RX200s, three controllers</h2>
+  <video controls playsinline preload="none" poster="pid_rx200.jpg" src="pid_rx200.mp4" aria-label="Three simulated RX200 arms with different controllers"></video>
+  <p class="caption">Simulation, not hardware. My Pendularm dynamics, RK4 integrator and PID controller move the lab's RX200 arm. I treat its upper arm and forearm as two uniform rods, with lengths and masses based on the robot's URDF. The barely damped arm keeps swinging, PD settles but sags up to 0.12 rad below its target, and PID uses its integral term to cancel gravity and land on it. RX200 3-D model © Trossen Robotics, BSD 3-Clause.</p>
+
   <h2>Four integrators, one falling arm</h2>
   <div class="sim" id="free"></div>
   <p class="caption" id="free-caption"></p>

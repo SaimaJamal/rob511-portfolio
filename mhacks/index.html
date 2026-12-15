@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MHacks pitch — Dress Rehearsal</title>
+<meta name="claude:search" content="A hackathon pitch concept called Dress Rehearsal: a browser tool for teaching a robot a routine and rehearsing it in simulation before running it on hardware. Covers the problem, the idea, what already works, a weekend plan, and a one-minute script.">
+<link rel="stylesheet" href="../site.css">
+<style>
+  .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0; padding: 0; list-style: none; }
+  .flow li { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; font-size: 15px; line-height: 1.45; margin: 0; }
+  .flow b { display: block; }
+  @media (max-width: 600px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+  blockquote { margin: 16px 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="../index.html">← ROB 511 portfolio</a></nav>
+  <h1>MHacks pitch: Dress Rehearsal</h1>
+  <p class="sub">Teach a robot a routine in the browser. Rehearse it before it touches the hardware.</p>
+  <span class="meta">Pitch concept</span><span class="meta">Builds on Projects 1–6</span>
+
+  <p class="note">This is an idea for a hackathon project, not something I have entered or finished. The parts that already
+    work are my course projects, and they are listed separately below.</p>
+
+  <h2>The problem</h2>
+  <p>Lab robots are shared and time on them is short. I did not get a chance to film on mine this semester. When you
+    do get a turn, a small mistake in a routine can swing an arm into a table. So beginners spend their time being careful
+    instead of being creative.</p>
+
+  <h2>The idea</h2>
+  <ol class="flow">
+    <li><b>1. Pose</b>Drag the robot's hand where you want it. Inverse kinematics finds the joint angles.</li>
+    <li><b>2. Sequence</b>Line poses up on a timeline, like editing a video.</li>
+    <li><b>3. Rehearse</b>A planner connects the poses around obstacles, and you watch the result in 3-D.</li>
+    <li><b>4. Perform</b>Send the routine you rehearsed to the real robot.</li>
+  </ol>
+
+  <h2>The demo</h2>
+  <video controls playsinline preload="none" poster="../project3/fetch_bollywood.jpg" src="../project3/fetch_bollywood.mp4" aria-label="Simulated Fetch robot performing a Bollywood dance"></video>
+  <p class="caption">My Project 3 Bollywood routine. I wrote its 27 moves by hand in a Python file. With Dress Rehearsal, anyone
+    could make one by dragging. Fetch robot description © Fetch Robotics, Inc., <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+
+  <h2>What already works</h2>
+  <ul>
+    <li><strong>Playing a routine:</strong> a state machine that moves a simulated robot pose by pose (<a href="../project3/index.html">Project 3</a>).</li>
+    <li><strong>Reaching a point:</strong> inverse kinematics for any robot with a URDF (<a href="../project4/index.html">Project 4</a>).</li>
+    <li><strong>Avoiding obstacles:</strong> a motion planner with its own collision checker (<a href="../project5/index.html">Project 5</a>).</li>
+    <li><strong>Talking to other programs:</strong> one small message protocol, which the course's RX200 driver also speaks (<a href="../project6/index.html">Project 6</a>).</li>
+  </ul>
+
+  <h2>What I would build in a weekend</h2>
+  <ul>
+    <li>The browser editor: drag a hand target, save a pose, reorder the timeline.</li>
+    <li>A check for the arm hitting its own body, which my planner does not do yet.</li>
+    <li>A first run on a real RX200, starting slowly. That step is untested.</li>
+  </ul>
+
+  <h2>The one-minute version</h2>
+  <blockquote>
+    <p>This robot is doing a Bollywood dance. It took me 27 hand-typed moves to teach it, and I only ever saw it dance in simulation,
+      because robot time is scarce and a bad move can break something expensive.</p>
+    <p>Dress Rehearsal fixes both. You drag the robot's hand to make a pose and line your poses up like video clips. Our
+      planner connects them without hitting anything, and you watch the whole show in your browser first.</p>
+    <p>The kinematics, the planner and the simulator already run. This weekend is about the editor, and about getting one real
+      arm to perform a routine made by someone who has never programmed a robot.</p>
+  </blockquote>
+</main>
+</body>
+</html>

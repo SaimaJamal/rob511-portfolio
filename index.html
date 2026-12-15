@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>ROB 511 Portfolio</title>
-<meta name="claude:search" content="A student robotics course portfolio linking five projects: A* search, a simulated pendulum arm, forward kinematics with a dancing Fetch robot, inverse kinematics, and motion planning. Clean single-column page with project cards and a reflection on what was learned.">
+<meta name="claude:search" content="A student robotics course portfolio linking six projects with robot simulation videos (A* search, a simulated pendulum arm, a dancing Fetch robot, inverse kinematics, motion planning, and lab robots) plus a hackathon pitch concept. Clean single-column page with project cards and a reflection on what was learned.">
 <link rel="stylesheet" href="site.css">
 <style>
   main { padding-top: 40px; }
@@ -27,24 +27,29 @@
   <p>These pages show what that system can do, and what I took away from building it.</p>
 
   <h2>Projects</h2>
-  <a class="card" href="project1/index.html"><b><span class="num">1</span>A* search</b>
+  <a class="card pic" href="project1/index.html"><img src="project1/astar_mbot.jpg" alt=""><b><span class="num">1</span>A* search</b>
     <span>A ROS-like publish/subscribe runtime and gateway, and an A* planner on a 2-D occupancy grid. Watch the
       search expand and compare four heuristics.</span></a>
-  <a class="card" href="project2/index.html"><b><span class="num">2</span>Pendularm</b>
+  <a class="card pic" href="project2/index.html"><img src="project2/pid_rx200.jpg" alt=""><b><span class="num">2</span>Pendularm</b>
     <span>An arm simulated from its Lagrangian dynamics. Race Euler, midpoint, Verlet and RK4 on the same falling
       arm, and compare P, PD and PID control.</span></a>
-  <a class="card" href="project3/index.html"><b><span class="num">3</span>Forward kinematics: Fetch's Bollywood dance</b>
+  <a class="card pic" href="project3/index.html"><img src="project3/fetch_bollywood.jpg" alt=""><b><span class="num">3</span>Forward kinematics: Fetch's Bollywood dance</b>
     <span>Forward kinematics from a real URDF, and a 45-state FSM choreography of a Bollywood routine for the Fetch
       robot. <span class="when">Completed October 19, 2026.</span></span></a>
-  <a class="card" href="project4/index.html"><b><span class="num">4</span>Inverse kinematics</b>
+  <a class="card pic" href="project4/index.html"><img src="project4/ik_fetch.jpg" alt=""><b><span class="num">4</span>Inverse kinematics</b>
     <span>The manipulator Jacobian and gradient-descent IK. Jacobian transpose, pseudoinverse and damped least
       squares side by side, on a reachable target and an impossible one.</span></a>
-  <a class="card" href="project5/index.html"><b><span class="num">5</span>Motion planning (extra credit)</b>
+  <a class="card pic" href="project5/index.html"><img src="project5/plan_fetch.jpg" alt=""><b><span class="num">5</span>Motion planning (extra credit)</b>
     <span>RRT-Connect for a point in a maze and in a robot's configuration space, with my own collision checker.
       <span class="when">Completed December 13, 2026.</span></span></a>
-  <a class="card" href="project6/index.html"><b><span class="num">6</span>Real robots: RX200 and MBot Omni (simulated)</b>
+  <a class="card pic" href="project6/index.html"><img src="project6/rx200_wave.jpg" alt=""><b><span class="num">6</span>Real robots: RX200 and MBot Omni (simulated)</b>
     <span>The course's lab arm running its wave choreography on my Project 3 runtime, and the MBot Omni driving
-      through a doorway with my Project 5 planner. Interactive simulations in place of hardware videos.</span></a>
+      through a doorway with my Project 5 planner. Simulation videos in place of hardware videos.</span></a>
+
+  <h2>Beyond the projects</h2>
+  <a class="card pic" href="mhacks/index.html"><img src="project6/mbot_doorway.jpg" alt=""><b>MHacks pitch: Dress Rehearsal</b>
+    <span>A hackathon pitch concept: teach a robot a routine in the browser, and rehearse it safely in simulation before it
+      ever touches the hardware.</span></a>
 
   <h2>What I learned this semester</h2>
   <p><strong>Specs before code.</strong> Every project came with an exact contract, and a black-box autograder

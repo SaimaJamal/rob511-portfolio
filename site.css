@@ -64,3 +64,7 @@ blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--rul
 .bars div { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr) 9.5em; gap: 10px; align-items: center; }
 .bars span.bar { height: 14px; border-radius: 4px; background: var(--accent); }
 .bars .num { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+video { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #000; display: block; margin-top: 12px; }
+a.card.pic { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 4px 16px; align-items: start; }
+a.card.pic img { grid-row: 1 / span 2; width: 168px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; display: block; }
+@media (max-width: 560px) { a.card.pic { grid-template-columns: minmax(0, 1fr); } a.card.pic img { grid-row: auto; width: 100%; } }

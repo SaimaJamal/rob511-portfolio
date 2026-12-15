@@ -20,6 +20,10 @@
     can publish topics and call services. The second was a planner on top of it: A* search over a 2-D occupancy
     grid, using a binary min-heap I wrote myself.</p>
 
+  <h2>On the robot: MBot Omni in the maze</h2>
+  <video controls playsinline preload="none" poster="astar_mbot.jpg" src="astar_mbot.mp4" aria-label="Simulated MBot Omni driving an A* path through a maze"></video>
+  <p class="caption">Simulation, not hardware. My A* searches the maze, then the course's MBot Omni model drives the path it found. Each grid cell is 0.3 m and the robot is 0.26 m wide, so it fits down the middle of every free cell. It follows the path exactly; wheel slip and motor control are not modeled.</p>
+
   <h2>Watch it search</h2>
   <div class="sim" id="astar"></div>
   <div class="legend">

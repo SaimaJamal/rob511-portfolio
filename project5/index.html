@@ -19,8 +19,12 @@
     robot adds a dimension, and a grid with ten cells per joint has ten billion cells for a seven-joint arm on a
     mobile base. Project 5 replaces the grid with random sampling: <strong>RRT-Connect</strong> grows one tree from the
     start and one from the goal, and stops as soon as they meet.</p>
-  <p>Everything on this page was recorded from my own runtime over the same TCP/JSON protocol the autograder uses.
+  <p>Everything on this page is a plan from my own runtime. The interactive replays were recorded over the same TCP/JSON protocol the autograder uses.
     The pictures are replays of what my planner actually returned.</p>
+
+  <h2>On the robot: Fetch reaching around a column</h2>
+  <video controls playsinline preload="none" poster="plan_fetch.jpg" src="plan_fetch.mp4" aria-label="Simulated Fetch robot moving its arm around a column"></video>
+  <p class="caption">Simulation, not hardware. <code>/plan_motion</code> moves Fetch's torso and seven arm joints from one side of a column to the other and back. Red dots mark the gripper's path. My planner checks each link's bounding box against every obstacle. It does not check the robot against itself, so I tried several random seeds and kept a plan where the arm stays clear of the body. Fetch robot description © Fetch Robotics, Inc., <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
 
   <h2>1. A point in a maze: <code>/plan_path_2d</code></h2>
   <div class="sim" id="maze"></div>

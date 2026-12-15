@@ -16,11 +16,14 @@
   <span class="meta">December 14, 2026</span><span class="meta">Simulation only</span>
 
   <p class="note">I did not get a chance to run the hardware demos or record videos on the physical robots this semester.
-    In place of those videos, both robots below are <strong>interactive simulations</strong>: each one is driven by my own runtime, exactly as the real robot would
+    In place of those videos, both robots below are <strong>simulations</strong>, with a video on the real 3-D model and an interactive replay: each one is driven by my own runtime, exactly as the real robot would
     be, but nothing here moved a motor. I have kept the hardware path in mind, and the last section describes what
     would change on the real robots.</p>
 
   <h2>Trossen RX200: the wave choreography</h2>
+  <video controls playsinline preload="none" poster="rx200_wave.jpg" src="rx200_wave.mp4" aria-label="Simulated RX200 arm waving"></video>
+  <p class="caption">Simulation, not hardware: the joint angles my Project 3 runtime published, drawn on the RX200's real 3-D model.</p>
+  <h3>Explore the same motion</h3>
   <div class="sim" id="wave"></div>
   <p class="caption">Click a pose to jump to it, drag the view to rotate, or scrub the timeline.</p>
   <p class="caption" id="wave-caption"></p>
@@ -35,12 +38,15 @@
     twisting the wrist, holding each pose until every joint is within 0.1 rad of its target.</p>
 
   <h2>MBot Omni: driving through a doorway</h2>
+  <video controls playsinline preload="none" poster="mbot_doorway.jpg" src="mbot_doorway.mp4" aria-label="Simulated MBot Omni driving through a doorway"></video>
+  <p class="caption">Simulation, not hardware: the course's MBot Omni model following my planner's path.</p>
+  <h3>The plan from above</h3>
   <div class="sim" id="omni"></div>
   <p class="caption" id="omni-caption"></p>
   <p>The MBot Omni is the course's holonomic mobile robot: three omni wheels let it move in <em>x</em> and
     <em>y</em> and turn at the same time. That makes it a perfect fit for my <strong>Project 5</strong> planner with
     <code>base_dofs: true</code>, which plans over <code>base/x</code>, <code>base/y</code> and
-    <code>base/yaw</code> together. I wrote a simple description for it: a 0.2 m disc for the chassis and a small
+    <code>base/yaw</code> together. I wrote a simple description for it: a 0.27 m disc for the chassis and a small
     cylinder for the lidar, sized from the course's 3-D model of the robot. The room has an interior wall made of
     spheres with a single 0.5 m doorway, and some furniture. The robot has to get from one side of the wall to the
     other and turn around on the way. Every point of the path was checked: the chassis stays inside the room and
@@ -76,7 +82,8 @@
   <h2>Credits</h2>
   <p class="credit">RX200 description and wave choreography: course materials; the URDF comes from
     <a href="https://github.com/tianyiy-tim/rx200-rob380">tianyiy-tim/rx200-rob380</a>, based on the Interbotix RX200 description.<br>
-    MBot Omni: dimensions taken from the course's model of the robot; the simplified description is my own.</p>
+    MBot Omni: dimensions taken from the course's model of the robot; the simplified description is my own.<br>
+    RX200 3-D model © Trossen Robotics, BSD 3-Clause.</p>
 </main>
 <script src="../sim.js"></script>
 <script src="data/rx200_wave.js"></script>
@@ -136,9 +143,9 @@
     Sim.line(ctx, xy, Sim.withAlpha(Sim.css("--path"), 0.3), 2, [4, 4]);
     Sim.line(ctx, xy.slice(0, frame + 1), Sim.css("--path"), 2.5);
     const q = D.positions[frame], c = P(q[ix], q[iy]), yaw = q[iw];
-    Sim.disc(ctx, c, 0.1 * s, Sim.withAlpha(Sim.css("--card"), 0.95), Sim.css("--robot"));
+    Sim.disc(ctx, c, 0.135 * s, Sim.withAlpha(Sim.css("--card"), 0.95), Sim.css("--robot"));
     Sim.disc(ctx, c, 0.035 * s, Sim.css("--robot"), null);                       // lidar
-    Sim.line(ctx, [c, [c[0] + Math.cos(yaw) * 0.1 * s, c[1] - Math.sin(yaw) * 0.1 * s]], Sim.css("--accent"), 3);
+    Sim.line(ctx, [c, [c[0] + Math.cos(yaw) * 0.135 * s, c[1] - Math.sin(yaw) * 0.135 * s]], Sim.css("--accent"), 3);
     ctx.fillStyle = Sim.css("--muted"); ctx.font = "13px system-ui";
     ctx.fillText("4 m × 3 m room, seen from above; the orange tick is the robot's heading", 10, cv.h() - 10);
   }
