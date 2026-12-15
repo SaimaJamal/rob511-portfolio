@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>MHacks pitch — Queue Too?</title>
-<meta name="claude:search" content="A hackathon pitch concept called Queue Too?: an AI agent for office hours that pools students with the same question so an instructor can answer them together. Includes a captioned pitch video, a clickable video-call demo with a question sidebar, and sections on the author's time as a GSI, the opportunity, the planned result and the return.">
+<meta name="claude:search" content="A hackathon pitch concept called Queue Too?: an AI agent for office hours that pools students with the same question so an instructor can answer them together. Includes a captioned pitch video, a clickable video-call demo with a question sidebar for a coding class and a theory class, and sections on the author's time as a GSI, the opportunity, the planned result and the return.">
 <link rel="stylesheet" href="../site.css">
 <style>
   .call { --c0: #101216; --c1: #1b1e24; --c2: #272b33; --cr: #3a3f49; --ct: #f3f4f6; --cm: #a9afba; --ca: #fb923c;
@@ -16,6 +16,7 @@
   .call button.main { background: var(--ca); border-color: var(--ca); color: #17191d; font-weight: 600; }
   .call .top, .call .bar2 { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 9px 14px; background: var(--c1); }
   .call .top b { margin-right: auto; } .call .rec { font-size: 13px; color: var(--cm); } .call .rec.on::before { content: "●"; color: #ef4444; margin-right: 5px; }
+  .call .top b { margin-right: 0; } .pick { display: flex; gap: 4px; margin-right: auto; } .pick button { font-size: 13px; padding: 3px 10px; border-radius: 999px; color: var(--cm); } .pick button[aria-pressed=true] { color: var(--ct); border-color: var(--ca); }
   .call .bar2 { justify-content: center; }
   .stage { padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .speaker { flex: 1; min-height: 0; border-radius: 12px; background: var(--c2); border: 2px solid var(--cr); position: relative; display: grid; place-items: center; text-align: center; padding: 14px; }
@@ -47,7 +48,7 @@
   <p class="sub">An AI agent that finds everyone in the office hours queue with the same question, so it only has to be answered once.</p>
   <span class="meta">Pitch concept</span>
 
-  <video controls playsinline preload="none" poster="queue_too.jpg?v=3" src="queue_too.mp4?v=3" aria-label="Captioned pitch video: students in a queue are grouped by question and answered together"></video>
+  <video controls playsinline preload="none" poster="queue_too.jpg?v=4" src="queue_too.mp4?v=4" aria-label="Captioned pitch video: students in a queue are grouped by question and answered together"></video>
   <p class="caption">Captioned, no sound. The queue and its numbers are a made-up example.</p>
 
   <h2>Why I care about this</h2>
@@ -61,13 +62,13 @@
     that, so each one waits alone, and the professor or GSI explains the same thing over and over. The students at the back
     may never get a turn.</p>
 
-  <h2>Try it: Project 1 office hours</h2>
-  <p>You just joined a video call the night Project 1 is due. Type a question, or pick one, and see who else is stuck on it. One second here
-    is one minute in the call.</p>
+  <h2>Try it: join office hours</h2>
+  <p>You just joined a video call the night the work is due. Pick a <strong>coding class</strong> (Project 1) or a <strong>theory class</strong>
+    (statistics) at the top, then ask something. One second here is one minute in the call.</p>
   <div class="call" id="demo"></div>
   <p class="caption">This demo really does group the questions and order them with a priority queue, using the same code as the numbers below. Matching is by
-    keywords; the real product would use an AI model. The students are simulated, and the questions and hints are examples based on
-    the Project 1 assignment, not real student posts.</p>
+    keywords; the real product would use an AI model. The students are simulated, and the questions and hints are written examples, not
+    real student posts. The Project 1 ones are based on the assignment. Dates, times and the statistics class are made up.</p>
 
   <h2>The planned result</h2>
   <ul>
@@ -77,9 +78,14 @@
       who joins late can check whether theirs is already there.</li>
     <li><strong>An FAQ for Piazza.</strong> When the session ends, the summary is posted for the whole class. It explains the ideas and
       never gives away solutions.</li>
-    <li><strong>Any class.</strong> It works on questions, not only code, so it also fits theory-heavy courses, where students are stuck on
-      a concept and not a bug.</li>
+    <li><strong>Quick answers for logistics.</strong> "Where is the checkpoint?" "Is the lecture recording up yet?" These get answered from the
+      course info right away, so they never take up a spot in the queue.</li>
   </ul>
+
+  <h3>Not just for coding classes</h3>
+  <p>Queue Too? works on questions, not code. In a theory-heavy class there is no error message to search for. Students are stuck on an idea,
+    like what a p-value really means, and they need a person to talk it through. Those are often the questions a whole group shares,
+    so one good explanation can help everyone at once. And every class, technical or not, gets asked when things are due.</p>
   <p>An AI chatbot can only see one student's question. This sees the whole room, and it brings people to the instructor instead of
     replacing them.</p>
   <p>Choosing who goes next is a priority queue, the same idea A* uses in <a href="../project1/index.html">Project 1</a> to pick the next cell.
@@ -97,8 +103,8 @@
   <p>A pilot in one course would measure the real numbers: average wait, students helped per hour, how many times an
     answer is repeated, and whether students in a pool felt their question was really answered.</p>
 </main>
-<script src="pool.js?v=3"></script>
-<script src="demo.js?v=3"></script>
+<script src="pool.js?v=4"></script>
+<script src="demo.js?v=4"></script>
 <script>
 "use strict";
 {
