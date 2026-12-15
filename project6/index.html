@@ -12,11 +12,11 @@
 <main>
   <nav><a href="../index.html">← ROB 511 portfolio</a></nav>
   <h1>Project 6: the RX200 and the MBot Omni, simulated</h1>
-  <p class="sub">The course's two lab robots, run on my own runtimes instead of on the hardware.</p>
+  <p class="sub">The course's two lab robots, run on my course runtimes instead of on the hardware.</p>
   <span class="meta">December 14, 2026</span><span class="meta">Simulation only</span>
 
   <p class="note">I did not get a chance to run the hardware demos or record videos on the physical robots this semester.
-    In place of those videos, both robots below are <strong>simulations</strong>, with a video on the real 3-D model and an interactive replay: each one is driven by my own runtime, exactly as the real robot would
+    In place of those videos, both robots below are <strong>simulations</strong>, with a video on the real 3-D model and an interactive replay: each one is driven by my course runtime, exactly as the real robot would
     be, but nothing here moved a motor. I have kept the hardware path in mind, and the last section describes what
     would change on the real robots.</p>
 
@@ -39,14 +39,14 @@
 
   <h2>MBot Omni: driving through a doorway</h2>
   <video controls playsinline preload="none" poster="mbot_doorway.jpg" src="mbot_doorway.mp4" aria-label="Simulated MBot Omni driving through a doorway"></video>
-  <p class="caption">Simulation, not hardware: the course's MBot Omni model following my planner's path.</p>
+  <p class="caption">Simulation, not hardware: the course's MBot Omni model following the planner's path.</p>
   <h3>The plan from above</h3>
   <div class="sim" id="omni"></div>
   <p class="caption" id="omni-caption"></p>
   <p>The MBot Omni is the course's holonomic mobile robot: three omni wheels let it move in <em>x</em> and
-    <em>y</em> and turn at the same time. That makes it a perfect fit for my <strong>Project 5</strong> planner with
+    <em>y</em> and turn at the same time. That makes it a perfect fit for the <strong>Project 5</strong> planner with
     <code>base_dofs: true</code>, which plans over <code>base/x</code>, <code>base/y</code> and
-    <code>base/yaw</code> together. I wrote a simple description for it: a 0.27 m disc for the chassis and a small
+    <code>base/yaw</code> together. It uses a simple description: a 0.27 m disc for the chassis and a small
     cylinder for the lidar, sized from the course's 3-D model of the robot. The room has an interior wall made of
     spheres with a single 0.5 m doorway, and some furniture. The robot has to get from one side of the wall to the
     other and turn around on the way. Every point of the path was checked: the chassis stays inside the room and
@@ -64,11 +64,12 @@
       short of its goal.</li>
     <li><strong>MBot Omni.</strong> The robot runs an MBot Bridge server on a websocket. A planner reads the robot's
       SLAM map and pose, plans locally, and publishes a list of waypoints for the robot's own controller to follow.
-      My planner's path would become that waypoint list, with the map's occupied cells taking the place of the
+      The planner's path would become that waypoint list, with the map's occupied cells taking the place of the
       spheres.</li>
   </ul>
 
   <h2>What I learned</h2>
+  <!-- ===== EDIT BELOW: this is your reflection. Change only the words between <p> and </p>. ===== -->
   <p>Reading through the hardware material taught me how much a simulation hides. In simulation, my joints arrive
     exactly and instantly; a real servo stops short under load, can stall against an obstacle, and an arm with no
     brakes falls the moment torque is removed. The RX200 driver spends most of its code on exactly those problems:
@@ -82,7 +83,7 @@
   <h2>Credits</h2>
   <p class="credit">RX200 description and wave choreography: course materials; the URDF comes from
     <a href="https://github.com/tianyiy-tim/rx200-rob380">tianyiy-tim/rx200-rob380</a>, based on the Interbotix RX200 description.<br>
-    MBot Omni: dimensions taken from the course's model of the robot; the simplified description is my own.<br>
+    MBot Omni: dimensions taken from the course's model of the robot; the simplified description was made for this page.<br>
     RX200 3-D model © Trossen Robotics, BSD 3-Clause.</p>
 </main>
 <script src="../sim.js"></script>

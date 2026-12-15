@@ -21,10 +21,14 @@
 
   <p>This semester I built one robot software system, piece by piece. It started as a small publish/subscribe runtime
     of my own, with no ROS, that spoke a TCP/JSON protocol. Each project added a layer: search, physics and control,
-    forward kinematics, inverse kinematics, and finally motion planning. Every layer is my own code in Python, with
+    forward kinematics, inverse kinematics, and finally motion planning. Every layer is written from scratch in Python, with
     no robotics, kinematics or linear-algebra libraries. Each new project ran on top of the last one, so by the end
-    a motion planner was calling my own forward kinematics through my own parameter server and gateway.</p>
+    a motion planner was calling the forward kinematics through the same parameter server and gateway.</p>
   <p>These pages show what that system can do, and what I took away from building it.</p>
+
+  <p class="note"><strong>How I used AI.</strong> AI helped develop the code for these projects. Claude, an AI tool, wrote most of the Project 5
+    planner, and it built this website, its simulation videos and the first drafts of the text. The idea for the MHacks
+    pitch is mine and comes from my time as a GSI.</p>
 
   <h2>Projects</h2>
   <a class="card pic" href="project1/index.html"><img src="project1/astar_mbot.jpg" alt=""><b><span class="num">1</span>A* search</b>
@@ -40,11 +44,11 @@
     <span>The manipulator Jacobian and gradient-descent IK. Jacobian transpose, pseudoinverse and damped least
       squares side by side, on a reachable target and an impossible one.</span></a>
   <a class="card pic" href="project5/index.html"><img src="project5/plan_fetch.jpg" alt=""><b><span class="num">5</span>Motion planning (extra credit)</b>
-    <span>RRT-Connect for a point in a maze and in a robot's configuration space, with my own collision checker.
+    <span>RRT-Connect for a point in a maze and in a robot's configuration space, with a from-scratch collision checker.
       <span class="when">Completed December 13, 2026.</span></span></a>
   <a class="card pic" href="project6/index.html"><img src="project6/rx200_wave.jpg" alt=""><b><span class="num">6</span>Real robots: RX200 and MBot Omni (simulated)</b>
     <span>The course's lab arm running its wave choreography on my Project 3 runtime, and the MBot Omni driving
-      through a doorway with my Project 5 planner. Simulation videos in place of hardware videos.</span></a>
+      through a doorway with the Project 5 planner. Simulation videos in place of hardware videos.</span></a>
 
   <h2>Beyond the projects</h2>
   <a class="card pic" href="mhacks/index.html"><img src="mhacks/same_here.jpg" alt=""><b>MHacks pitch: Same Here</b>
@@ -52,12 +56,13 @@
       once. A pitch concept with a short video and a demo you can click through.</span></a>
 
   <h2>What I learned this semester</h2>
+  <!-- ===== EDIT BELOW: this is your reflection. Change only the words between <p> and </p>. ===== -->
   <p><strong>Specs before code.</strong> Every project came with an exact contract, and a black-box autograder
     held me to it. Some of my most useful work was reading the spec carefully: which comparisons are inclusive,
     which joints wrap around, and what has to be rejected. A system that is almost right fails in ways that are hard
     to see.</p>
   <p><strong>Frames, frames, frames.</strong> From forward kinematics to collision checking, most of my bugs were
-    a transform applied in the wrong order or a point left in the wrong frame. Writing the rotation math myself,
+    a transform applied in the wrong order or a point left in the wrong frame. Working through the rotation math,
     with no library, is what finally made it stick.</p>
   <p><strong>Building in layers.</strong> Because every project reused the last one, early design decisions kept
     coming back. Reading lines until the newline instead of using a fixed buffer, and keeping services responsive

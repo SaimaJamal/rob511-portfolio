@@ -17,7 +17,7 @@
 
   <p>Pendularm is a planar arm with two (or three) rod links that hangs under gravity. My simulator computes its
     motion from the Lagrangian equations <code>M(q)·q̈ + C(q, q̇)·q̇ + G(q) = τ</code>: the mass matrix, the
-    Coriolis and centrifugal terms, and the gravity load, all derived and coded by hand. Every timestep it
+    Coriolis and centrifugal terms, and the gravity load, all written out without a physics library. Every timestep it
     solves for the joint accelerations and hands them to one of four numerical integrators. A PID controller can
     then hold the arm at a target. All of it runs as nodes on my Project 1 runtime and speaks over its gateway.</p>
 
@@ -59,6 +59,7 @@
   </ul>
 
   <h2>What I learned</h2>
+  <!-- ===== EDIT BELOW: this is your reflection. Change only the words between <p> and </p>. ===== -->
   <p>I had already worked with robot kinematics before this course, on a lunar cableway project, so the geometry of a
     two-link arm was familiar. What was new was everything around it. Building the simulator as nodes on my own
     publish/subscribe runtime, with the controller, the simulator and the gateway as separate pieces that only talk
@@ -115,7 +116,7 @@
     function caption() {
       document.getElementById("free-caption").textContent = "Largest energy error over 10 s at dt = " + dt + " s: " +
         methods.map(([k, l]) => { const e = D.free[`${k}@${dt}`].frames.map((f) => Math.abs(f[2])); return `${l} ${Math.max(...e).toFixed(3)} J`; }).join(", ") +
-        ". Recorded from my own dynamics and integrators.";
+        ". Recorded from the project's dynamics and integrators.";
     }
     caption();
   }

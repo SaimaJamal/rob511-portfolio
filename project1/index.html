@@ -18,7 +18,7 @@
   <p>Project 1 had two halves. The first was the foundation for the whole course: a small ROS-like
     publish/subscribe system with a TCP/JSON gateway on port 9095, so independent programs (and the autograder)
     can publish topics and call services. The second was a planner on top of it: A* search over a 2-D occupancy
-    grid, using a binary min-heap I wrote myself.</p>
+    grid, using a binary min-heap written from scratch.</p>
 
   <h2>On the robot: MBot Omni in the maze</h2>
   <video controls playsinline preload="none" poster="astar_mbot.jpg" src="astar_mbot.mp4" aria-label="Simulated MBot Omni driving an A* path through a maze"></video>
@@ -53,14 +53,15 @@
   </ul>
 
   <h2>Under the hood</h2>
-  <p>The frontier pops the entry with the smallest priority using my own heap sort. The map arrives as an
+  <p>The frontier pops the entry with the smallest priority using a from-scratch heap sort. The map arrives as an
     <code>OccupancyGrid</code> message on <code>/map</code>: cells under 50 are free, and world coordinates convert to cells
     through the map's origin and resolution. The planner answers over the gateway, which handles many clients at
     once, newline-delimited JSON, and service calls forwarded between clients.</p>
 
   <h2>What I learned</h2>
+  <!-- ===== EDIT BELOW: this is your reflection. Change only the words between <p> and </p>. ===== -->
   <p>I did not know A* before this project. I had heard of shortest-path search, but not how a heuristic changes
-    the search, or what makes one heuristic better than another. Building it myself made the ideas concrete:
+    the search, or what makes one heuristic better than another. Working through it made the ideas concrete:
     the heuristic has to fit the <em>metric</em> of the problem. Manhattan distance matches a robot that moves in
     four directions, Euclidean matches one that can move in any direction, and choosing the wrong one either wastes
     effort or gives up the guarantee of the shortest path. Seeing the expanded cells side by side, the difference

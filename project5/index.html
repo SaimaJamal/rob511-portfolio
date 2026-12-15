@@ -19,12 +19,14 @@
     robot adds a dimension, and a grid with ten cells per joint has ten billion cells for a seven-joint arm on a
     mobile base. Project 5 replaces the grid with random sampling: <strong>RRT-Connect</strong> grows one tree from the
     start and one from the goal, and stops as soon as they meet.</p>
-  <p>Everything on this page is a plan from my own runtime. The interactive replays were recorded over the same TCP/JSON protocol the autograder uses.
-    The pictures are replays of what my planner actually returned.</p>
+  <p class="note"><strong>AI use:</strong> Claude, an AI tool, wrote most of the planner and collision checker on this page. It runs on
+    the runtime from my earlier projects.</p>
+  <p>Everything on this page is a plan from that runtime. The interactive replays were recorded over the same TCP/JSON protocol the autograder uses.
+    The pictures are replays of what the planner actually returned.</p>
 
   <h2>On the robot: Fetch reaching around a column</h2>
   <video controls playsinline preload="none" poster="plan_fetch.jpg" src="plan_fetch.mp4" aria-label="Simulated Fetch robot moving its arm around a column"></video>
-  <p class="caption">Simulation, not hardware. <code>/plan_motion</code> moves Fetch's torso and seven arm joints from one side of a column to the other and back. Red dots mark the gripper's path. My planner checks each link's bounding box against every obstacle. It does not check the robot against itself, so I tried several random seeds and kept a plan where the arm stays clear of the body. Fetch robot description © Fetch Robotics, Inc., <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+  <p class="caption">Simulation, not hardware. <code>/plan_motion</code> moves Fetch's torso and seven arm joints from one side of a column to the other and back. Red dots mark the gripper's path. The planner checks each link's bounding box against every obstacle. It does not check the robot against itself, so several random seeds were tried, keeping a plan where the arm stays clear of the body. Fetch robot description © Fetch Robotics, Inc., <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
 
   <h2>1. A point in a maze: <code>/plan_path_2d</code></h2>
   <div class="sim" id="maze"></div>
@@ -47,7 +49,7 @@
   <p>The same algorithm runs in the arm's <strong>configuration space</strong>: five joint angles instead of
     <em>x</em> and <em>y</em>. The arm starts on one side of a post and has to end on the other, with its
     wrist rotated. The robot is the Trossen RX200 (the arm the course has in the lab), with its real joints and limits,
-    and simple box and cylinder collision shapes that I sized by hand. The orange trail is the gripper.</p>
+    and simple box and cylinder collision shapes sized by hand. The orange trail is the gripper.</p>
 
   <h3>Is this configuration safe?</h3>
   <p>A planner asks that question thousands of times per plan (about 9,000 times for the plan above), so the
@@ -75,6 +77,7 @@
     <a href="../project6/index.html">Project 6</a> page.</p>
 
   <h2>What I learned</h2>
+  <!-- ===== EDIT BELOW: this is your reflection. Change only the words between <p> and </p>. ===== -->
   <p>The biggest lesson for me was how much of planning is really collision checking. RRT-Connect itself fits in a
     short loop. Making sure every point I hand to a robot is safe took most of the care: checking whole segments
     instead of only their endpoints, carrying obstacles into each link's frame, and filling in the path at the same
@@ -89,7 +92,7 @@
   <h2>Credits</h2>
   <p class="credit">RRT-Connect: J. Kuffner and S. LaValle, ICRA 2000.<br>
     Trossen RX200 joint data from the course's <code>rx200.urdf</code> (from
-    <a href="https://github.com/tianyiy-tim/rx200-rob380">tianyiy-tim/rx200-rob380</a>); collision boxes are my own simplification.</p>
+    <a href="https://github.com/tianyiy-tim/rx200-rob380">tianyiy-tim/rx200-rob380</a>); collision boxes are a simplification made for this page.</p>
 </main>
 <script src="../sim.js"></script>
 <script src="data/maze.js"></script>

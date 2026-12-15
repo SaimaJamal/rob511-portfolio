@@ -45,13 +45,14 @@
 
   <h2>Under the hood</h2>
   <p>The Jacobian columns come straight from forward kinematics: for a revolute joint, the joint's axis crossed
-    with the vector from the joint to the hand. With no linear-algebra library, I wrote the matrix products myself.
-    Both pseudoinverse methods solve <code>(JJᵀ + λ²I)·y = e</code> with my own Gaussian elimination. When that
-    matrix is singular (no damping, at a singularity), they fall back to an eigen-decomposition I wrote, which
+    with the vector from the joint to the hand. With no linear-algebra library, the matrix products are written from scratch.
+    Both pseudoinverse methods solve <code>(JJᵀ + λ²I)·y = e</code> with a from-scratch Gaussian elimination. When that
+    matrix is singular (no damping, at a singularity), they fall back to an eigen-decomposition, which
     gives the true pseudoinverse. The services read the robot from my parameter server on every request, so a
     newly loaded robot is picked up right away.</p>
 
   <h2>What I learned</h2>
+  <!-- ===== EDIT BELOW: this is your reflection. Change only the words between <p> and </p>. ===== -->
   <p>I had done forward and inverse kinematics before, for a lunar cableway project, so the idea of solving for
     joint angles was not new to me. What was new was treating the solver itself as something to compare. Running
     the Jacobian transpose and the pseudoinverse side by side on the same arm made the trade-offs real: one is
