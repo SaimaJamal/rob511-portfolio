@@ -5,20 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>MHacks pitch — Queue Too?</title>
-<meta name="claude:search" content="A hackathon pitch concept called Queue Too?: an AI agent for office hours that pools students with the same question so an instructor can answer them together. Includes a captioned pitch video, a clickable demo with student and instructor views, and sections on the author's time as a GSI, the opportunity, the planned result and the return.">
+<meta name="claude:search" content="A hackathon pitch concept called Queue Too?: an AI agent for office hours that pools students with the same question so an instructor can answer them together. Includes a captioned pitch video, a clickable video-call demo with a question sidebar, and sections on the author's time as a GSI, the opportunity, the planned result and the return.">
 <link rel="stylesheet" href="../site.css">
 <style>
-  .demo { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; font-size: 16px; }
-  .demo form { display: flex; gap: 8px; margin: 8px 0; }
-  .demo input { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); }
-  .demo button.act { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); cursor: pointer; }
-  .demo button.main { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-  .box { border: 1px solid var(--accent); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
-  .box p { margin: 0 0 10px; } .box .row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .grp { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; border-top: 1px solid var(--rule); padding: 10px 0; }
-  .grp i { width: 12px; height: 12px; border-radius: 50%; }
-  .grp small { grid-column: 2 / -1; color: var(--muted); font-size: 14px; }
-  .demo h3 { margin: 16px 0 6px; } .demo .quiet { color: var(--muted); font-size: 14px; margin: 6px 0; }
+  .call { --c0: #101216; --c1: #1b1e24; --c2: #272b33; --cr: #3a3f49; --ct: #f3f4f6; --cm: #a9afba; --ca: #fb923c;
+    width: min(1080px, calc(100vw - 32px)); margin-left: 50%; transform: translateX(-50%); background: var(--c0); color: var(--ct); border: 1px solid var(--cr);
+    border-radius: 14px; overflow: hidden; font-size: 15px; line-height: 1.45; display: grid; grid-template-columns: minmax(0, 1fr) 370px; grid-template-rows: auto 560px auto; }
+  .call button { font: inherit; color: inherit; background: var(--c2); border: 1px solid var(--cr); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  .call button:hover { border-color: var(--ca); } .call button:focus-visible, .call input:focus-visible { outline: 2px solid var(--ca); outline-offset: 1px; }
+  .call button.main { background: var(--ca); border-color: var(--ca); color: #17191d; font-weight: 600; }
+  .call .top, .call .bar2 { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 9px 14px; background: var(--c1); }
+  .call .top b { margin-right: auto; } .call .rec { font-size: 13px; color: var(--cm); } .call .rec.on::before { content: "●"; color: #ef4444; margin-right: 5px; }
+  .call .bar2 { justify-content: center; }
+  .stage { padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .speaker { flex: 1; min-height: 0; border-radius: 12px; background: var(--c2); border: 2px solid var(--cr); position: relative; display: grid; place-items: center; text-align: center; padding: 14px; }
+  .speaker.live { border-color: #22c55e; } .speaker .tag { position: absolute; left: 10px; bottom: 8px; font-size: 13px; background: rgba(0,0,0,.55); padding: 2px 8px; border-radius: 6px; }
+  .face { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-size: 25px; font-weight: 700; background: var(--ca); color: #17191d; margin: 0 auto 10px; }
+  .speaker p { margin: 4px 0; } .speaker .big { font-size: 19px; font-weight: 600; } .speaker .dim, .side .dim { color: var(--cm); font-size: 14px; }
+  .prog { height: 5px; width: min(260px, 80%); background: var(--c0); border-radius: 3px; margin: 10px auto 0; overflow: hidden; } .prog i { display: block; height: 100%; background: #22c55e; transition: width 1s linear; }
+  .tiles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .tile { border-radius: 8px; background: var(--c1); border: 2px solid transparent; height: 50px; display: grid; place-items: center; font-size: 12px; color: var(--cm); transition: border-color .4s; }
+  .tile i { width: 18px; height: 18px; border-radius: 50%; display: block; margin: 0 auto 1px; } .tile.talk { border-color: #22c55e; color: var(--ct); } .tile.you { color: var(--ct); font-weight: 600; }
+  .side { border-left: 1px solid var(--cr); background: var(--c1); display: flex; flex-direction: column; min-height: 0; }
+  .side .head { padding: 10px 14px 0; font-weight: 700; } .tabs { display: flex; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--cr); }
+  .tabs button { flex: 1; padding: 6px 4px; border-color: transparent; background: none; color: var(--cm); } .tabs button[aria-selected=true] { background: var(--c2); color: var(--ct); border-color: var(--ca); }
+  .body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; } .body > * { margin: 0; flex: none; }
+  .msg { background: var(--c2); border-radius: 12px 12px 12px 3px; padding: 10px 12px; max-width: 95%; align-self: flex-start; } .msg.mine { background: #234; border-radius: 12px 12px 3px 12px; align-self: flex-end; }
+  .msg p { margin: 0 0 8px; } .msg p:last-child { margin: 0; } .msg .q { border-left: 3px solid #22c55e; padding-left: 10px; } .acts { display: flex; flex-direction: column; gap: 6px; } .acts button { text-align: left; }
+  .side form { display: flex; gap: 6px; } .side input { flex: 1; min-width: 0; font: inherit; color: var(--ct); background: var(--c0); border: 1px solid var(--cr); border-radius: 8px; padding: 8px 10px; }
+  .hint { font-size: 14px; color: var(--ca); min-height: 1.45em; } .chips2 { display: flex; flex-wrap: wrap; gap: 6px; } .chips2 button { font-size: 13px; border-radius: 999px; padding: 4px 10px; }
+  .pool { background: var(--c2); border-radius: 10px; padding: 9px 11px; border-left: 4px solid var(--cr); } .pool.me { outline: 2px solid var(--ca); } .pool b { display: block; } .pool button { margin-top: 7px; }
+  .side details { background: var(--c2); border-radius: 10px; padding: 9px 11px; } .side summary { cursor: pointer; font-weight: 600; } .side details p { margin: 8px 0 0; }
+  .toast { margin: 0 12px 10px; padding: 8px 12px; border-radius: 8px; background: #14532d; font-size: 14px; } .toast:empty { display: none; }
+  @media (max-width: 860px) { .call { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto; } .stage { height: auto; } .speaker { flex: none; min-height: 215px; } .side { height: 520px; border-left: 0; border-top: 1px solid var(--cr); } }
 </style>
 </head>
 <body>
@@ -42,10 +61,13 @@
     that, so each one waits alone, and the professor or GSI explains the same thing over and over. The students at the back
     may never get a turn.</p>
 
-  <h2>Try it</h2>
-  <div class="demo" id="demo"></div>
-  <p class="caption">A working demo of the idea with a made-up queue. It groups questions by matching keywords. The real product would use an AI
-    model to understand the question, and the summary of earlier answers is a written example.</p>
+  <h2>Try it: Project 1 office hours</h2>
+  <p>You just joined a video call the night Project 1 is due. Type a question, or pick one, and see who else is stuck on it. One second here
+    is one minute in the call.</p>
+  <div class="call" id="demo"></div>
+  <p class="caption">This demo really does group the questions and order them with a priority queue, using the same code as the numbers below. Matching is by
+    keywords; the real product would use an AI model. The students are simulated, and the questions and hints are examples based on
+    the Project 1 assignment, not real student posts.</p>
 
   <h2>The planned result</h2>
   <ul>
@@ -76,78 +98,11 @@
     answer is repeated, and whether students in a pool felt their question was really answered.</p>
 </main>
 <script src="pool.js"></script>
+<script src="demo.js"></script>
 <script>
 "use strict";
 {
-  const root = document.getElementById("demo"), T = Pool.TOPICS;
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-  const btn = (text, fn, main) => { const b = el("button", "act" + (main ? " main" : ""), text); b.type = "button"; b.onclick = fn; return b; };
-  let people, done, view, ask, msg;
-  function reset() { people = Pool.people(); done = [{ topic: "setup", n: 3 }]; view = "student"; ask = null; msg = ""; draw(); }
-  const me = () => people.find((p) => p.me);
-  function join(pooled) { people.push({ text: ask.text, topic: ask.topic, waited: 0, pooled, me: true }); ask = null; msg = ""; draw(); }
-  const startFor = (pooled) => {
-    const you = { topic: ask.topic, waited: 0, pooled, me: true };
-    return Pool.order([...people, you]).groups.find((g) => g.people.includes(you)).start;
-  };
-  function student() {
-    const out = [];
-    if (me()) {
-      const g = Pool.order(people).groups.find((x) => x.people.some((p) => p.me)), b = el("div", "box");
-      b.append(el("p", "", g.people.length > 1 ? `You're in a pool with ${g.people.length - 1} other ${g.people.length === 2 ? "person" : "people"}: ${T[g.topic].label}. About ${g.start} minutes to go.`
-        : `You're in the queue for one-on-one help. About ${g.start} minutes to go.`), el("p", "quiet", "Switch to the instructor view to answer the queue."));
-      const r = el("div", "row"); r.append(btn("Leave the queue", () => { people = people.filter((p) => !p.me); draw(); })); b.append(r); out.push(b);
-      return out;
-    }
-    const f = el("form"), i = el("input"); i.placeholder = "What are you stuck on?"; i.setAttribute("aria-label", "Your question"); i.value = ask ? ask.text : ""; i.maxLength = 120;
-    const go = el("button", "act main", "Ask"); go.type = "submit"; f.append(i, go);
-    const submit = (text) => { if (!text.trim()) return; ask = { text: text.trim(), topic: Pool.match(text) }; msg = ""; draw(); };
-    f.onsubmit = (e) => { e.preventDefault(); submit(i.value); };
-    const chips = el("div", "toggles");
-    ["My program crashes when I delete a node", "My project won't build", "Can I get feedback on my essay?"].forEach((t) => { const b = el("button", "", t); b.type = "button"; b.onclick = () => submit(t); chips.append(b); });
-    out.push(f, chips);
-    if (msg) out.push(el("p", "", msg));
-    if (ask) {
-      const b = el("div", "box"), r = el("div", "row"), n = people.filter((p) => p.topic && p.topic === ask.topic && p.pooled).length;
-      const was = ask.topic && done.find((d) => d.topic === ask.topic);
-      if (was) {
-        b.append(el("p", "", `This was already answered today for ${was.n} ${was.n === 1 ? "person" : "people"}.`), el("p", "quiet", T[ask.topic].answered || "The summary of the instructor's answer would appear here."));
-        r.append(btn("That solved it", () => { ask = null; msg = "Solved without waiting."; draw(); }, true));
-      }
-      if (n) {
-        b.append(el("p", "", `Your question matches ${n} other ${n === 1 ? "person" : "people"}. Would you like to join the pool and get it answered together?`));
-        r.append(btn(`Join the pool (about ${startFor(true)} min)`, () => join(true), !was));
-      } else if (!was) b.append(el("p", "", "Nobody else is asking this right now."));
-      r.append(btn(`Stay in the queue for 1-on-1 (about ${startFor(false)} min)`, () => join(false), !n && !was));
-      b.append(r); out.push(b);
-    }
-    return out;
-  }
-  function instructor() {
-    const out = [], o = Pool.order(people);
-    out.push(el("p", "quiet", people.length ? `${people.length} people waiting, but only ${o.groups.length} different conversations.` : "The queue is empty."));
-    o.groups.forEach((g, k) => {
-      const d = el("div", "grp"), dot = el("i"), many = g.people.length > 1; dot.style.background = many ? T[g.topic].color : "var(--muted)";
-      d.append(dot, el("b", "", many ? `${T[g.topic].label} · ${g.people.length} people` : g.people[0].text + " · 1-on-1"));
-      d.append(k === 0 ? btn(many ? "Answer all at once" : "Answer", () => {
-        people = people.filter((p) => !g.people.includes(p)); if (many) done.push({ topic: g.topic, n: g.people.length }); draw();
-      }, true) : el("span", "quiet", `in ${g.start} min`));
-      if (many) d.append(el("small", "", g.people.map((p) => p.me ? "“" + p.text + "” (you)" : "“" + p.text + "”").join("  ")));
-      out.push(d);
-    });
-    out.push(el("h3", "", "Answered so far today"));
-    done.forEach((d) => out.push(el("p", "quiet", `${T[d.topic].label}: answered once for ${d.n} people`)));
-    return out;
-  }
-  function draw() {
-    const tabs = el("div", "toggles");
-    [["student", "Student view"], ["instructor", "Instructor view"]].forEach(([k, t]) => { const b = el("button", "", t); b.type = "button"; b.setAttribute("aria-pressed", view === k); b.onclick = () => { view = k; draw(); }; tabs.append(b); });
-    const r = el("button", "", "Start over"); r.type = "button"; r.onclick = reset; tabs.append(r);
-    root.replaceChildren(tabs, ...(view === "student" ? student() : instructor()));
-  }
-  reset();
-
-  const c = Pool.compare([...Pool.people(), { topic: "crash", waited: 0, pooled: true }]), m = c.oneTotal;
+  const c = Pool.compare([...Pool.people(), { topic: "frame", waited: 0, pooled: true }]), m = c.oneTotal;
   const row = (name, v, unit) => `<div><span>${name}</span><span><span class="bar" style="display:block;width:${100 * v / m}%"></span></span><span class="num">${Math.round(v)} ${unit}</span></div>`;
   document.getElementById("bars").innerHTML = row("Average wait, one by one", c.oneAvg, "min") + row("Average wait, pooled", c.poolAvg, "min") + row("Time to clear, one by one", c.oneTotal, "min") + row("Time to clear, pooled", c.poolTotal, "min");
   document.getElementById("assume").textContent = `Example, not data: ${c.n} people already in line, one GSI, ${Pool.ONE} minutes for each one-on-one and ${Pool.GROUP} minutes for each pool, and everyone with a match joins a pool.`;
