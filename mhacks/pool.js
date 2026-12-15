@@ -1,5 +1,5 @@
 "use strict";
-// Same Here: the example queue, the matching and the scheduling used by the demo page and the pitch video.
+// Queue Too?: the example queue, the matching and the scheduling used by the demo page and the pitch video.
 const Pool = (() => {
   const TOPICS = {
     crash: { label: "Crash when deleting a node", color: "#3b82f6", words: "segfault segmentation crash crashes delete deleting remove node list linked pointer null" },
